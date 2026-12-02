@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-12-02T06:41:58.272Z",
+  "testedAt": "2026-12-02T06:46:18.698Z",
   "browser": "159.0.8154.6",
   "entryPoint": "index.html served by loopback HTTP; same entry point as README",
   "results": [
@@ -84,43 +84,43 @@
       },
       "requests": [
         {
-          "url": "http://127.0.0.1:46609/",
+          "url": "http://127.0.0.1:41381/",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/css/styles.css",
+          "url": "http://127.0.0.1:41381/css/styles.css",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/app.js",
+          "url": "http://127.0.0.1:41381/js/app.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/submission.js",
+          "url": "http://127.0.0.1:41381/js/submission.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/data/config.json",
+          "url": "http://127.0.0.1:41381/data/config.json",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/",
+          "url": "http://127.0.0.1:41381/",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/css/styles.css",
+          "url": "http://127.0.0.1:41381/css/styles.css",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/app.js",
+          "url": "http://127.0.0.1:41381/js/app.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/submission.js",
+          "url": "http://127.0.0.1:41381/js/submission.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/data/config.json",
+          "url": "http://127.0.0.1:41381/data/config.json",
           "method": "GET"
         }
       ]
@@ -206,43 +206,43 @@
       },
       "requests": [
         {
-          "url": "http://127.0.0.1:46609/",
+          "url": "http://127.0.0.1:41381/",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/css/styles.css",
+          "url": "http://127.0.0.1:41381/css/styles.css",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/app.js",
+          "url": "http://127.0.0.1:41381/js/app.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/submission.js",
+          "url": "http://127.0.0.1:41381/js/submission.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/data/config.json",
+          "url": "http://127.0.0.1:41381/data/config.json",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/",
+          "url": "http://127.0.0.1:41381/",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/css/styles.css",
+          "url": "http://127.0.0.1:41381/css/styles.css",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/app.js",
+          "url": "http://127.0.0.1:41381/js/app.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/submission.js",
+          "url": "http://127.0.0.1:41381/js/submission.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/data/config.json",
+          "url": "http://127.0.0.1:41381/data/config.json",
           "method": "GET"
         }
       ]
@@ -328,43 +328,43 @@
       },
       "requests": [
         {
-          "url": "http://127.0.0.1:46609/",
+          "url": "http://127.0.0.1:41381/",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/css/styles.css",
+          "url": "http://127.0.0.1:41381/css/styles.css",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/app.js",
+          "url": "http://127.0.0.1:41381/js/app.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/submission.js",
+          "url": "http://127.0.0.1:41381/js/submission.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/data/config.json",
+          "url": "http://127.0.0.1:41381/data/config.json",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/",
+          "url": "http://127.0.0.1:41381/",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/css/styles.css",
+          "url": "http://127.0.0.1:41381/css/styles.css",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/app.js",
+          "url": "http://127.0.0.1:41381/js/app.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/submission.js",
+          "url": "http://127.0.0.1:41381/js/submission.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/data/config.json",
+          "url": "http://127.0.0.1:41381/data/config.json",
           "method": "GET"
         }
       ]
@@ -450,43 +450,43 @@
       },
       "requests": [
         {
-          "url": "http://127.0.0.1:46609/",
+          "url": "http://127.0.0.1:41381/",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/css/styles.css",
+          "url": "http://127.0.0.1:41381/css/styles.css",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/app.js",
+          "url": "http://127.0.0.1:41381/js/app.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/submission.js",
+          "url": "http://127.0.0.1:41381/js/submission.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/data/config.json",
+          "url": "http://127.0.0.1:41381/data/config.json",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/",
+          "url": "http://127.0.0.1:41381/",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/css/styles.css",
+          "url": "http://127.0.0.1:41381/css/styles.css",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/app.js",
+          "url": "http://127.0.0.1:41381/js/app.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/js/submission.js",
+          "url": "http://127.0.0.1:41381/js/submission.js",
           "method": "GET"
         },
         {
-          "url": "http://127.0.0.1:46609/data/config.json",
+          "url": "http://127.0.0.1:41381/data/config.json",
           "method": "GET"
         }
       ]

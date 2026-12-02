@@ -2,15 +2,32 @@
 
 A dependency-free employee reporting demo. White, forest-green, touch-friendly single page for phone, tablet, desktop and kiosk. All employee names, machines and parts are fictional. No employer branding or workplace records.
 
-## Run locally
+## Clone and run at work
 
-From this repository directory, with Python 3 installed:
+Repository: [Acts4Life/production-reporting-portal](https://github.com/Acts4Life/production-reporting-portal). This repository is private; sign in to GitHub as an account with access when cloning. GitHub Desktop's **Clone repository** also works.
+
+With Git and Python 3 installed, open a terminal in the folder where you keep projects:
+
+```sh
+git clone https://github.com/Acts4Life/production-reporting-portal.git
+cd production-reporting-portal
+```
+
+On Windows:
+
+```powershell
+py -m http.server 8080 --bind 127.0.0.1
+```
+
+On macOS or Linux:
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
 Open **http://127.0.0.1:8080/** in a modern browser. This is the tested user entry point. Serve the directory over HTTP; opening `index.html` with `file://` will prevent configuration loading in many browsers. No build, package install or external service is needed to use the portal. The Python server serves static files only.
+
+Keep the terminal open while using the portal; press **Ctrl+C** to stop it. If Windows has Python but no `py` launcher, use `python` instead. For later updates, run `git pull --ff-only` from the repository directory when your working tree is clean. If Git is unavailable, use GitHub's **Code → Download ZIP**, extract it and run the same Python command inside the extracted folder.
 
 ## Flow
 
@@ -59,6 +76,10 @@ The browser harness starts a temporary loopback server on a free port, opens the
 
 ## Delivery and limits
 
-Publication is conditional on existing authorized access. At build time the GitHub connector identified the account `Acts4Life`, but could not access `Acts4Life/production-reporting-portal` (404, absent or inaccessible). That connector exposes file/commit operations but no repository-creation operation. The GitHub CLI has no authenticated session; the alternate repository-creation integration has no active GitHub connection. No new connection, credentials, repository or Pages settings were created. There is no verified remote repository or public demo URL.
+This release is distributed through the private GitHub repository above. Run it locally using the instructions above; there is no hosted demo or GitHub Pages deployment.
 
 The local repository and source bundle can be reviewed and run without GitHub. Browser evidence covers Chromium emulation, not physical phones, iOS Safari, assistive technology certification or an unattended kiosk deployment. Nothing in this demo authenticates employees or stores operational reports. A future backend requires a separate approved design and a replacement submission implementation.
+
+## Change record
+
+- 2026-12-02: Prepared the existing v0.1 build for Ryan's private GitHub repository, retained the independent QA browser evidence, re-ran all seven logic tests, and added Windows/macOS/Linux clone and launch instructions. Original build remains in the NOV-980 Paperclip workspace; documentation backups are in the NOVA workspace at `Packages/Paperclip-Sandbox/backups/production-reporting-portal-20261202/`.

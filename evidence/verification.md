@@ -38,7 +38,7 @@ Each viewport suite opens the real `index.html` through loopback HTTP and exerci
 
 Full-page screenshots were captured from Chromium. Desktop and phone filled screenshots were visually inspected after the final validation-message fix. The implementation's automated tests are distinct from the separate independent QA task NOV-982.
 
-## Publication evidence and limitations
+## Original build publication check
 
 - Existing GitHub connector authenticated as `Acts4Life`.
 - Connector metadata lookup for `Acts4Life/production-reporting-portal` returned **404 Not Found**, meaning absent or inaccessible. It is not a verified repository URL.
@@ -48,3 +48,7 @@ Full-page screenshots were captured from Chromium. Desktop and phone filled scre
 - No remote push or Pages deployment occurred. No verified public repository or live demo URL is available. This is the brief's tested-source fallback.
 
 Physical devices, Safari, screen readers, a production backend and unattended kiosk operation remain unverified. Reports intentionally disappear when leaving or resetting the page. Equal times mean zero; durations of 24 hours or more are not represented.
+
+## GitHub handoff, 2026-12-02
+
+The publication checks above describe the original sandbox build. Ryan subsequently requested a repository he can clone at work. The existing host GitHub CLI authenticated as `Acts4Life`; the tested source was copied out of the NOV-980 workspace without changing that workspace. All seven logic tests passed again on the Windows checkout, including all 9,216 time pairs. Desktop and phone screenshots from the independent QA run were visually reviewed. The README now includes private-repository clone instructions and Python launch commands for Windows, macOS and Linux. The repository remains a local simulation with no persistent report storage.
