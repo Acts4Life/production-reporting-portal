@@ -1,0 +1,19 @@
+
+> production-reporting-portal@0.1.0 test
+> node --test tests/report.test.mjs
+
+✔ fictional configuration has 12 distinct lines and unique cascading IDs (0.966516ms)
+✔ same-day, midnight, quarter hour and equal times have defined duration (0.901616ms)
+✔ all 9,216 supported time pairs calculate correctly (8.123198ms)
+✔ malformed and non-quarter-hour times are rejected (0.395088ms)
+✔ every required field is rejected when missing (0.680703ms)
+✔ mismatched line, machine and part cannot cross the submission boundary (0.391649ms)
+✔ standard JSON receipt is simulated, copied and contains normalized values (4.011402ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.445738

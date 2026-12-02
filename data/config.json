@@ -1,0 +1,641 @@
+{
+  "schemaVersion": "1.0",
+  "employees": [
+    {
+      "id": "demo-employee-01",
+      "name": "Alex Meadow"
+    },
+    {
+      "id": "demo-employee-02",
+      "name": "Casey Brook"
+    },
+    {
+      "id": "demo-employee-03",
+      "name": "Jordan Vale"
+    },
+    {
+      "id": "demo-employee-04",
+      "name": "Morgan Reed"
+    },
+    {
+      "id": "demo-employee-05",
+      "name": "Riley Finch"
+    },
+    {
+      "id": "demo-employee-06",
+      "name": "Taylor Moss"
+    },
+    {
+      "id": "demo-employee-07",
+      "name": "Avery Glen"
+    },
+    {
+      "id": "demo-employee-08",
+      "name": "Sam Rowan"
+    }
+  ],
+  "lines": [
+    {
+      "id": "line-01",
+      "name": "Line 1",
+      "machines": [
+        {
+          "id": "demo-l01-m1",
+          "name": "Demo Feeder 01",
+          "parts": [
+            {
+              "id": "DEMO-L01-M1-P1",
+              "name": "DEMO-0111 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L01-M1-P2",
+              "name": "DEMO-0112 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l01-m2",
+          "name": "Demo Press 01",
+          "parts": [
+            {
+              "id": "DEMO-L01-M2-P1",
+              "name": "DEMO-0121 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L01-M2-P2",
+              "name": "DEMO-0122 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l01-m3",
+          "name": "Demo Packer 01",
+          "parts": [
+            {
+              "id": "DEMO-L01-M3-P1",
+              "name": "DEMO-0131 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L01-M3-P2",
+              "name": "DEMO-0132 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-02",
+      "name": "Line 2",
+      "machines": [
+        {
+          "id": "demo-l02-m1",
+          "name": "Demo Feeder 02",
+          "parts": [
+            {
+              "id": "DEMO-L02-M1-P1",
+              "name": "DEMO-0211 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L02-M1-P2",
+              "name": "DEMO-0212 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l02-m2",
+          "name": "Demo Press 02",
+          "parts": [
+            {
+              "id": "DEMO-L02-M2-P1",
+              "name": "DEMO-0221 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L02-M2-P2",
+              "name": "DEMO-0222 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l02-m3",
+          "name": "Demo Packer 02",
+          "parts": [
+            {
+              "id": "DEMO-L02-M3-P1",
+              "name": "DEMO-0231 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L02-M3-P2",
+              "name": "DEMO-0232 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-03",
+      "name": "Line 3",
+      "machines": [
+        {
+          "id": "demo-l03-m1",
+          "name": "Demo Feeder 03",
+          "parts": [
+            {
+              "id": "DEMO-L03-M1-P1",
+              "name": "DEMO-0311 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L03-M1-P2",
+              "name": "DEMO-0312 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l03-m2",
+          "name": "Demo Press 03",
+          "parts": [
+            {
+              "id": "DEMO-L03-M2-P1",
+              "name": "DEMO-0321 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L03-M2-P2",
+              "name": "DEMO-0322 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l03-m3",
+          "name": "Demo Packer 03",
+          "parts": [
+            {
+              "id": "DEMO-L03-M3-P1",
+              "name": "DEMO-0331 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L03-M3-P2",
+              "name": "DEMO-0332 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-04",
+      "name": "Line 4",
+      "machines": [
+        {
+          "id": "demo-l04-m1",
+          "name": "Demo Feeder 04",
+          "parts": [
+            {
+              "id": "DEMO-L04-M1-P1",
+              "name": "DEMO-0411 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L04-M1-P2",
+              "name": "DEMO-0412 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l04-m2",
+          "name": "Demo Press 04",
+          "parts": [
+            {
+              "id": "DEMO-L04-M2-P1",
+              "name": "DEMO-0421 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L04-M2-P2",
+              "name": "DEMO-0422 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l04-m3",
+          "name": "Demo Packer 04",
+          "parts": [
+            {
+              "id": "DEMO-L04-M3-P1",
+              "name": "DEMO-0431 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L04-M3-P2",
+              "name": "DEMO-0432 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-05",
+      "name": "Line 5",
+      "machines": [
+        {
+          "id": "demo-l05-m1",
+          "name": "Demo Feeder 05",
+          "parts": [
+            {
+              "id": "DEMO-L05-M1-P1",
+              "name": "DEMO-0511 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L05-M1-P2",
+              "name": "DEMO-0512 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l05-m2",
+          "name": "Demo Press 05",
+          "parts": [
+            {
+              "id": "DEMO-L05-M2-P1",
+              "name": "DEMO-0521 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L05-M2-P2",
+              "name": "DEMO-0522 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l05-m3",
+          "name": "Demo Packer 05",
+          "parts": [
+            {
+              "id": "DEMO-L05-M3-P1",
+              "name": "DEMO-0531 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L05-M3-P2",
+              "name": "DEMO-0532 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-06",
+      "name": "Line 6",
+      "machines": [
+        {
+          "id": "demo-l06-m1",
+          "name": "Demo Feeder 06",
+          "parts": [
+            {
+              "id": "DEMO-L06-M1-P1",
+              "name": "DEMO-0611 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L06-M1-P2",
+              "name": "DEMO-0612 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l06-m2",
+          "name": "Demo Press 06",
+          "parts": [
+            {
+              "id": "DEMO-L06-M2-P1",
+              "name": "DEMO-0621 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L06-M2-P2",
+              "name": "DEMO-0622 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l06-m3",
+          "name": "Demo Packer 06",
+          "parts": [
+            {
+              "id": "DEMO-L06-M3-P1",
+              "name": "DEMO-0631 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L06-M3-P2",
+              "name": "DEMO-0632 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-07",
+      "name": "Line 7",
+      "machines": [
+        {
+          "id": "demo-l07-m1",
+          "name": "Demo Feeder 07",
+          "parts": [
+            {
+              "id": "DEMO-L07-M1-P1",
+              "name": "DEMO-0711 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L07-M1-P2",
+              "name": "DEMO-0712 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l07-m2",
+          "name": "Demo Press 07",
+          "parts": [
+            {
+              "id": "DEMO-L07-M2-P1",
+              "name": "DEMO-0721 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L07-M2-P2",
+              "name": "DEMO-0722 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l07-m3",
+          "name": "Demo Packer 07",
+          "parts": [
+            {
+              "id": "DEMO-L07-M3-P1",
+              "name": "DEMO-0731 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L07-M3-P2",
+              "name": "DEMO-0732 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-08",
+      "name": "Line 8",
+      "machines": [
+        {
+          "id": "demo-l08-m1",
+          "name": "Demo Feeder 08",
+          "parts": [
+            {
+              "id": "DEMO-L08-M1-P1",
+              "name": "DEMO-0811 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L08-M1-P2",
+              "name": "DEMO-0812 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l08-m2",
+          "name": "Demo Press 08",
+          "parts": [
+            {
+              "id": "DEMO-L08-M2-P1",
+              "name": "DEMO-0821 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L08-M2-P2",
+              "name": "DEMO-0822 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l08-m3",
+          "name": "Demo Packer 08",
+          "parts": [
+            {
+              "id": "DEMO-L08-M3-P1",
+              "name": "DEMO-0831 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L08-M3-P2",
+              "name": "DEMO-0832 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-09",
+      "name": "Line 9",
+      "machines": [
+        {
+          "id": "demo-l09-m1",
+          "name": "Demo Feeder 09",
+          "parts": [
+            {
+              "id": "DEMO-L09-M1-P1",
+              "name": "DEMO-0911 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L09-M1-P2",
+              "name": "DEMO-0912 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l09-m2",
+          "name": "Demo Press 09",
+          "parts": [
+            {
+              "id": "DEMO-L09-M2-P1",
+              "name": "DEMO-0921 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L09-M2-P2",
+              "name": "DEMO-0922 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l09-m3",
+          "name": "Demo Packer 09",
+          "parts": [
+            {
+              "id": "DEMO-L09-M3-P1",
+              "name": "DEMO-0931 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L09-M3-P2",
+              "name": "DEMO-0932 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-10",
+      "name": "Line 10",
+      "machines": [
+        {
+          "id": "demo-l10-m1",
+          "name": "Demo Feeder 10",
+          "parts": [
+            {
+              "id": "DEMO-L10-M1-P1",
+              "name": "DEMO-1011 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L10-M1-P2",
+              "name": "DEMO-1012 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l10-m2",
+          "name": "Demo Press 10",
+          "parts": [
+            {
+              "id": "DEMO-L10-M2-P1",
+              "name": "DEMO-1021 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L10-M2-P2",
+              "name": "DEMO-1022 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l10-m3",
+          "name": "Demo Packer 10",
+          "parts": [
+            {
+              "id": "DEMO-L10-M3-P1",
+              "name": "DEMO-1031 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L10-M3-P2",
+              "name": "DEMO-1032 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-11",
+      "name": "Line 11",
+      "machines": [
+        {
+          "id": "demo-l11-m1",
+          "name": "Demo Feeder 11",
+          "parts": [
+            {
+              "id": "DEMO-L11-M1-P1",
+              "name": "DEMO-1111 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L11-M1-P2",
+              "name": "DEMO-1112 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l11-m2",
+          "name": "Demo Press 11",
+          "parts": [
+            {
+              "id": "DEMO-L11-M2-P1",
+              "name": "DEMO-1121 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L11-M2-P2",
+              "name": "DEMO-1122 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l11-m3",
+          "name": "Demo Packer 11",
+          "parts": [
+            {
+              "id": "DEMO-L11-M3-P1",
+              "name": "DEMO-1131 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L11-M3-P2",
+              "name": "DEMO-1132 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-12",
+      "name": "Line 12",
+      "machines": [
+        {
+          "id": "demo-l12-m1",
+          "name": "Demo Feeder 12",
+          "parts": [
+            {
+              "id": "DEMO-L12-M1-P1",
+              "name": "DEMO-1211 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L12-M1-P2",
+              "name": "DEMO-1212 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l12-m2",
+          "name": "Demo Press 12",
+          "parts": [
+            {
+              "id": "DEMO-L12-M2-P1",
+              "name": "DEMO-1221 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L12-M2-P2",
+              "name": "DEMO-1222 \u00b7 Sample Beta"
+            }
+          ]
+        },
+        {
+          "id": "demo-l12-m3",
+          "name": "Demo Packer 12",
+          "parts": [
+            {
+              "id": "DEMO-L12-M3-P1",
+              "name": "DEMO-1231 \u00b7 Sample Alpha"
+            },
+            {
+              "id": "DEMO-L12-M3-P2",
+              "name": "DEMO-1232 \u00b7 Sample Beta"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "mechanical",
+      "name": "Mechanical issue"
+    },
+    {
+      "id": "electrical",
+      "name": "Electrical issue"
+    },
+    {
+      "id": "material",
+      "name": "Material shortage or jam"
+    },
+    {
+      "id": "quality",
+      "name": "Quality check"
+    },
+    {
+      "id": "changeover",
+      "name": "Setup / changeover"
+    },
+    {
+      "id": "other",
+      "name": "Other"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#185b42">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Production Reporting Portal</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="header-inner"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">P</span><span>Production Reporting Portal<small>WORKSPACE / EMPLOYEE REPORTING</small></span></a><span class="demo-badge"><span></span>Demo workspace</span></div></header>
+  <main>
+    <div class="page-heading"><div><p class="eyebrow">PRODUCTION / DOWNTIME</p><h1>A clearer picture of every stop.</h1><p>Capture what happened. Help the next shift move forward.</p></div><span class="version">v0.1</span></div>
+    <div class="notice"><span class="notice-icon" aria-hidden="true">i</span><p><strong>A safe space to try it out.</strong> All names and equipment are fictional. Reports stay in this page and are cleared when you reload. Use demo information only.</p></div>
+    <p id="load-status" role="status">Loading demo configuration…</p>
+    <form id="report-form" hidden novalidate>
+      <div class="form-heading"><h2>New downtime report</h2><span>All fields are required</span></div>
+      <div id="error-summary" class="error-summary" role="alert" tabindex="-1" hidden></div>
+      <section class="card" aria-labelledby="where-title">
+        <div class="section-heading"><span class="section-number">01</span><div><h3 id="where-title">Who &amp; where</h3><p>Start with your name and the equipment involved.</p></div></div>
+        <div class="field employee-field"><label for="employee-search">Employee</label><input id="employee-search" type="search" placeholder="Search fictional employees…" autocomplete="off" aria-controls="employee" aria-describedby="employee-help"><small id="employee-help">Search, then select your name from the list.</small><select id="employee" name="employee" required aria-label="Employee selection"><option value="">Select an employee</option></select></div>
+        <fieldset class="field line-field"><legend>Production line</legend><div id="line-buttons" class="line-grid" role="group" aria-label="Production line"></div><p id="line-error" class="field-error" hidden>Select a production line.</p></fieldset>
+        <div class="two-columns"><div class="field"><label for="machine">Machine</label><select id="machine" name="machine" required disabled><option value="">Select a line first</option></select></div><div class="field"><label for="part">Part number</label><select id="part" name="part" required disabled><option value="">Select a machine first</option></select></div></div>
+      </section>
+      <section class="card" aria-labelledby="stop-title">
+        <div class="section-heading"><span class="section-number">02</span><div><h3 id="stop-title">The stop</h3><p>Tell us what went wrong and when.</p></div></div>
+        <div class="field"><label for="problem">Problem category</label><select id="problem" name="problem" required><option value="">Select a problem category</option></select></div>
+        <div class="time-columns"><div class="field"><label for="start">Downtime start</label><select id="start" name="start" required><option value="">Select start time</option></select></div><div class="field"><label for="end">Downtime end</label><select id="end" name="end" required><option value="">Select end time</option></select></div><div class="duration"><span>TOTAL DOWNTIME</span><output id="duration" aria-live="polite">— <small>minutes / hours</small></output></div></div>
+        <p id="time-hint" class="helper">Times use a 24-hour clock, in 15-minute steps. An earlier end time means the next day. Equal times mean zero downtime.</p>
+      </section>
+      <section class="card" aria-labelledby="details-title">
+        <div class="section-heading"><span class="section-number">03</span><div><h3 id="details-title">The details</h3><p>A little context makes a better handoff.</p></div></div>
+        <div class="field"><label for="description">What happened and what was done?</label><textarea id="description" name="description" rows="3" maxlength="2000" required placeholder="For example: Demo feeder stopped. Cleared the sample material and checked alignment."></textarea><small>Use fictional details only. Maximum 2,000 characters.</small></div>
+      </section>
+      <div class="submit-row"><p><span aria-hidden="true">◇</span> Local demo only. Nothing is sent to a server.</p><button type="submit" id="submit-report" class="primary">Submit Report <span aria-hidden="true">↗</span></button></div>
+    </form>
+    <section id="confirmation" class="card confirmation" aria-labelledby="confirmation-title" tabindex="-1" hidden><div class="success-icon" aria-hidden="true">✓</div><p class="eyebrow">REPORT COMPLETE</p><h2 id="confirmation-title">Thanks. Your demo report is ready.</h2><p>Simulated successfully in this page. Nothing was sent or saved permanently.</p><dl id="report-summary"></dl><details><summary>View report JSON</summary><pre id="report-json"></pre></details><button id="start-new" type="button" class="primary">Start new report</button></section>
+    <noscript><p class="error-summary">JavaScript is required to use this local demo.</p></noscript>
+    <footer><span>Production Reporting Portal</span><span>Fictional data. Real clarity.</span></footer>
+  </main>
+</body>
+</html>
