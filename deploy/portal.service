@@ -1,0 +1,22 @@
+[Unit]
+Description=Production Reporting Portal home pilot
+After=network-online.target
+RequiresMountsFor=/srv/portal-data
+ConditionPathIsMountPoint=/srv/portal-data
+
+[Service]
+User=portal
+Group=portal
+WorkingDirectory=/opt/production-reporting-portal
+ExecStart=/usr/bin/python3 server/portal.py serve --host 0.0.0.0 --port 8080 --data /srv/portal-data
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/portal-data
+
+[Install]
+WantedBy=multi-user.target

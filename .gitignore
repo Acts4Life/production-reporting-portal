@@ -6,3 +6,8 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+var/
+*.sqlite3
+*.sqlite3-*
+__pycache__/
+dist/

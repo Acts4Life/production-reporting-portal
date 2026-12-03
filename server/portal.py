@@ -1,0 +1,205 @@
+"""Home pilot server: static portal, validated SQLite reports, backup/export CLI.
+
+Standard library only. Bind to a private LAN; no authentication is supplied by
+this home pilot. Never expose directly to the internet or use real work data.
+"""
+import argparse
+import csv
+from contextlib import contextmanager, closing
+import datetime as dt
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import sqlite3
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = {'/': ('index.html', 'text/html; charset=utf-8'),
+          '/index.html': ('index.html', 'text/html; charset=utf-8'),
+          '/css/styles.css': ('css/styles.css', 'text/css'),
+          '/js/app.js': ('js/app.js', 'text/javascript'),
+          '/js/submission.js': ('js/submission.js', 'text/javascript')}
+
+def now():
+    return dt.datetime.now(dt.timezone.utc).isoformat().replace('+00:00', 'Z')
+
+class Store:
+    def __init__(self, data):
+        self.data = Path(data)
+        self.data.mkdir(parents=True, exist_ok=True)
+        self.path = self.data / 'reports.sqlite3'
+        self.config = json.loads((ROOT / 'data/config.json').read_text(encoding='utf-8'))
+        with self.connect() as db:
+            db.execute('PRAGMA journal_mode=WAL')
+            db.execute('CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, created TEXT NOT NULL, payload TEXT NOT NULL)')
+
+    @contextmanager
+    def connect(self):
+        db = sqlite3.connect(self.path, timeout=15)
+        try:
+            db.execute('PRAGMA synchronous=FULL')
+            with db:
+                yield db
+        finally:
+            db.close()
+
+    def normalize(self, raw):
+        if not isinstance(raw, dict) or raw.get('schemaVersion') != '1.0' or raw.get('mode') != 'server-pilot':
+            raise ValueError('Unsupported report format.')
+        report_id = str(uuid.UUID(str(raw['reportId'])))
+        if any(not isinstance(raw.get(key), dict) for key in ['employee', 'line', 'machine', 'part', 'problem', 'downtime']):
+            raise ValueError('Missing report selections.')
+        def choose(items, value):
+            item = next((i for i in items if i['id'] == value['id']), None)
+            if item is None:
+                raise ValueError('Choose valid employee and equipment selections.')
+            return item
+        employee = choose(self.config['employees'], raw['employee'])
+        line = choose(self.config['lines'], raw['line'])
+        machine = choose(line['machines'], raw['machine'])
+        part = choose(machine['parts'], raw['part'])
+        problem = choose(self.config['problems'], raw['problem'])
+        start, end = raw['downtime']['start'], raw['downtime']['end']
+        if any(not isinstance(t, str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):(?:00|15|30|45)', t) for t in (start, end)):
+            raise ValueError('Choose times in 15-minute increments.')
+        minute = lambda t: int(t[:2]) * 60 + int(t[3:])
+        duration = (minute(end) - minute(start)) % 1440
+        description = raw['description']
+        if not isinstance(description, str) or not 1 <= len(description.strip()) <= 2000:
+            raise ValueError('Enter a description of 1 to 2,000 characters.')
+        report = {'schemaVersion': '1.0', 'reportId': report_id, 'mode': 'server-pilot',
+                  'description': description.strip(),
+                  'downtime': {'start': start, 'end': end, 'durationMinutes': duration,
+                               'durationHours': duration / 60, 'crossesMidnight': end < start}}
+        for key, value in [('employee', employee), ('line', line), ('machine', machine), ('part', part), ('problem', problem)]:
+            report[key] = {'id': value['id'], 'name': value['name']}
+        return report
+
+    def save(self, raw):
+        report = self.normalize(raw)
+        with self.connect() as db:
+            # Take the write lock before checking the ID, making concurrent retries safe.
+            db.execute('BEGIN IMMEDIATE')
+            existing = db.execute('SELECT payload FROM reports WHERE id=?', (report['reportId'],)).fetchone()
+            if existing:
+                saved = json.loads(existing[0])
+                comparable = {k: v for k, v in saved.items() if k != 'createdAt'}
+                if comparable != report:
+                    raise FileExistsError('This report ID has already been saved with different contents.')
+                return saved
+            report['createdAt'] = now()
+            db.execute('INSERT INTO reports VALUES (?, ?, ?)',
+                       (report['reportId'], report['createdAt'], json.dumps(report, ensure_ascii=False)))
+        return report
+
+    def backup(self, destination):
+        target = Path(destination)
+        if target.resolve() == self.path.resolve() or target.exists():
+            raise ValueError('Choose a new backup filename.')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with self.connect() as source, closing(sqlite3.connect(target)) as backup:
+            source.backup(backup)
+            if backup.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
+                raise RuntimeError('Backup integrity check failed')
+        return target
+
+def make_server(store, host='127.0.0.1', port=8080):
+    class Handler(BaseHTTPRequestHandler):
+        def setup(self):
+            super().setup()
+            self.connection.settimeout(10)
+
+        def send(self, status, value, mime='application/json'):
+            body = json.dumps(value).encode() if mime == 'application/json' else value
+            self.send_response(status)
+            self.send_header('Content-Type', mime)
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('X-Frame-Options', 'DENY')
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            path = urlsplit(self.path).path
+            if path == '/api/health':
+                usage = shutil.disk_usage(store.data)
+                self.send(200, {'status': 'ok' if usage.used / usage.total < .8 else 'storage-warning',
+                                'mode': 'server-pilot', 'dataFreeBytes': usage.free})
+            elif path == '/data/config.json':
+                self.send(200, {**store.config, 'submissionMode': 'server-pilot'})
+            elif path in ASSETS:
+                filename, mime = ASSETS[path]
+                self.send(200, (ROOT / filename).read_bytes(), mime)
+            else:
+                self.send(404, {'error': 'Not found'})
+
+        def do_POST(self):
+            if self.path != '/api/reports':
+                return self.send(404, {'error': 'Not found'})
+            # JSON-only and no CORS; reject cross-site browser submissions.
+            if self.headers.get('Origin') not in (None, 'http://' + self.headers.get('Host', '')):
+                return self.send(403, {'error': 'Use the portal on this server to submit reports.'})
+            if self.headers.get_content_type() != 'application/json':
+                return self.send(415, {'error': 'JSON required'})
+            try:
+                size = int(self.headers.get('Content-Length', '0'))
+                if not 0 < size <= 16384 or self.headers.get('Transfer-Encoding'):
+                    return self.send(413, {'error': 'Invalid request size'})
+                raw = json.loads(self.rfile.read(size))
+                report = store.save(raw)
+                self.send(200, {'status': 'saved', 'transport': 'server', 'report': report})
+            except FileExistsError as error:
+                self.send(409, {'error': str(error)})
+            except (ValueError, KeyError, TypeError, StopIteration, UnicodeError):
+                self.send(400, {'error': 'Complete every required field using valid pilot selections.'})
+            except (sqlite3.Error, OSError):
+                self.send(503, {'error': 'The server could not save your report. Your form is still here; please retry.'})
+
+        def log_message(self, format, *args):
+            # Request paths/statuses only; never log report bodies.
+            super().log_message(format, *args)
+
+    return ThreadingHTTPServer((host, port), Handler)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('action', choices=['serve', 'backup', 'export', 'check'])
+    parser.add_argument('--data', default=os.environ.get('PORTAL_DATA_DIR', './var'))
+    parser.add_argument('--host', default='127.0.0.1')
+    parser.add_argument('--port', type=int, default=8080)
+    parser.add_argument('--output')
+    args = parser.parse_args()
+    store = Store(args.data)
+    if args.action == 'serve':
+        make_server(store, args.host, args.port).serve_forever()
+    elif args.action == 'backup':
+        backup_dir = store.data / 'backups'
+        print(store.backup(args.output or str(backup_dir / ('reports-' + dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ') + '.sqlite3'))))
+        if not args.output:
+            backups = sorted(p for p in backup_dir.glob('reports-*.sqlite3')
+                             if re.fullmatch(r'reports-\d{8}T\d{12}Z\.sqlite3', p.name))
+            for previous in backups[:-7]:
+                previous.unlink()
+    elif args.action == 'check':
+        with store.connect() as db:
+            print(json.dumps({'integrity': db.execute('PRAGMA integrity_check').fetchone()[0],
+                              'reports': db.execute('SELECT count(*) FROM reports').fetchone()[0]}))
+    elif args.action == 'export':
+        if not args.output:
+            parser.error('--output is required')
+        with store.connect() as db, open(args.output, 'x', newline='', encoding='utf-8-sig') as output:
+            writer = csv.writer(output)
+            writer.writerow(['Report ID', 'Saved UTC', 'Employee', 'Line', 'Machine', 'Part', 'Problem', 'Start', 'End', 'Minutes', 'Description'])
+            for (payload,) in db.execute('SELECT payload FROM reports ORDER BY created'):
+                r = json.loads(payload)
+                row = [r['reportId'], r['createdAt'], *[r[k]['name'] for k in ['employee', 'line', 'machine', 'part', 'problem']],
+                       r['downtime']['start'], r['downtime']['end'], r['downtime']['durationMinutes'], r['description']]
+                writer.writerow(["'" + v if isinstance(v, str) and v.lstrip().startswith(('=', '+', '-', '@')) else v for v in row])
+
+if __name__ == '__main__':
+    main()

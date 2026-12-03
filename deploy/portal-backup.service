@@ -1,0 +1,15 @@
+[Unit]
+Description=Consistent portal SQLite backup
+RequiresMountsFor=/srv/portal-data
+ConditionPathIsMountPoint=/srv/portal-data
+
+[Service]
+Type=oneshot
+User=portal
+Group=portal
+WorkingDirectory=/opt/production-reporting-portal
+ExecStart=/usr/bin/python3 server/portal.py backup --data /srv/portal-data
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/portal-data

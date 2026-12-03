@@ -1,6 +1,10 @@
-# Production Reporting Portal v0.1
+# Production Reporting Portal v0.2 home pilot
 
 A dependency-free employee reporting demo. White, forest-green, touch-friendly single page for phone, tablet, desktop and kiosk. All employee names, machines and parts are fictional. No employer branding or workplace records.
+
+## Home server pilot
+
+The new pilot server saves reports centrally in SQLite on a separate data disk. See [HOME-PILOT.md](HOME-PILOT.md) for the live home address, Windows flash-drive launcher, backups, export, deployment and migration instructions. Use fictional test information only. The original static demo remains available using the commands below; static mode still discards submissions.
 
 ## Clone and run at work
 
@@ -54,7 +58,7 @@ The clock uses 24-hour values. An end earlier than the start means the next day.
 
 `buildReport(values, config)` verifies identifiers against the configuration and their parent-child relationships. The standardized report contains `schemaVersion`, `reportId` (UUID), `createdAt` (UTC ISO timestamp), `mode: "local-demo"`, employee/line/machine/part/problem objects with IDs and display names, `downtime` with start, end, minutes, hours and `crossesMidnight`, and description.
 
-`submitReport` returns `{status: "simulated", transport: "none", report}`. No report is POSTed, downloaded, logged or saved to local/session storage. It exists only in page memory/DOM until reset, navigation or reload. The app performs a single same-origin GET for configuration plus ordinary static asset loads. There are no live endpoints, analytics, integrations, credentials or supervisor features. The content security policy limits assets and connections to the same origin and disables native form submission.
+In static mode, `submitReport` returns `{status: "simulated", transport: "none", report}` without saving anything. The pilot server adds `submissionMode: "server-pilot"` to its configuration response, enabling a same-origin POST to `/api/reports`. The server validates selections, recalculates duration, assigns the saved timestamp and commits the report before returning `{status: "saved", transport: "server", report}`. An unchanged retry uses the same report ID and returns the existing receipt. Report bodies are not logged; no browser storage, analytics, third-party integration or supervisor dashboard is included.
 
 ## Tests
 
@@ -76,10 +80,12 @@ The browser harness starts a temporary loopback server on a free port, opens the
 
 ## Delivery and limits
 
-This release is distributed through the private GitHub repository above. Run it locally using the instructions above; there is no hosted demo or GitHub Pages deployment.
+This release is distributed through the private GitHub repository above. The home pilot runs privately on the home LAN. There is no public deployment or GitHub Pages deployment.
 
-The local repository and source bundle can be reviewed and run without GitHub. Browser evidence covers Chromium emulation, not physical phones, iOS Safari, assistive technology certification or an unattended kiosk deployment. Nothing in this demo authenticates employees or stores operational reports. A future backend requires a separate approved design and a replacement submission implementation.
+The local repository and source bundle can be reviewed and run without GitHub. Browser evidence covers Chromium emulation, not physical phones, iOS Safari, assistive technology certification or an unattended kiosk deployment. The home server saves fictional reports but does not authenticate employees. Work deployment, HTTPS and access control require a separate rollout configuration.
 
 ## Change record
+
+- 2026-12-02: Added a private home-server pilot with validated SQLite saving, idempotent retries, backup/export tools, Debian systemd deployment and a small Windows EXE launcher. Static demo behavior remains available. Detailed deployment, verification and backup record: [HOME-PILOT.md](HOME-PILOT.md). Previous README: NOVA `Packages/Paperclip-Sandbox/backups/production-reporting-portal-20261202/README.md.pre-server-20261202`.
 
 - 2026-12-02: Prepared the existing v0.1 build for Ryan's private GitHub repository, retained the independent QA browser evidence, re-ran all seven logic tests, and added Windows/macOS/Linux clone and launch instructions. Original build remains in the NOV-980 Paperclip workspace; documentation backups are in the NOVA workspace at `Packages/Paperclip-Sandbox/backups/production-reporting-portal-20261202/`.

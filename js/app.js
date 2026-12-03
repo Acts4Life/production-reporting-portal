@@ -1,4 +1,4 @@
-import { calculateDowntime, buildReport, submitReport } from './submission.js';
+import { calculateDowntime, buildReport, submitReport, configureSubmission } from './submission.js';
 
 const byId = id => document.getElementById(id);
 const form = byId('report-form');
@@ -14,6 +14,7 @@ const errorSummary = byId('error-summary');
 let config;
 let selectedLine = '';
 let submitting = false;
+let pendingReport;
 
 function options(select, items, placeholder, selected = '') {
   select.replaceChildren(new Option(placeholder, ''), ...items.map(item => new Option(item.name, item.id)));
@@ -97,7 +98,8 @@ async function handleSubmit(event) {
   submitting = true;
   byId('submit-report').disabled = true;
   try {
-    const report = buildReport({ employeeId: employee.value, lineId: selectedLine, machineId: machine.value, partId: part.value, problemId: problem.value, start: start.value, end: end.value, description: description.value }, config);
+    const report = pendingReport || buildReport({ employeeId: employee.value, lineId: selectedLine, machineId: machine.value, partId: part.value, problemId: problem.value, start: start.value, end: end.value, description: description.value }, config);
+    pendingReport = report;
     const receipt = await submitReport(report);
     const result = receipt.report;
     byId('report-summary').replaceChildren();
@@ -105,6 +107,7 @@ async function handleSubmit(event) {
     summaryRow('Equipment', `${result.line.name} / ${result.machine.name}`);
     summaryRow('Downtime', `${result.downtime.durationMinutes} minutes / ${result.downtime.durationHours.toFixed(2)} hours`);
     byId('report-json').textContent = JSON.stringify(result, null, 2);
+    pendingReport = undefined;
     form.hidden = true;
     byId('confirmation').hidden = false;
     byId('confirmation').focus();
@@ -124,6 +127,15 @@ async function init() {
     if (!response.ok) throw new Error('Configuration unavailable');
     config = await response.json();
     if (config.schemaVersion !== '1.0' || config.lines.length !== 12 || !config.employees.length || !config.problems.length) throw new Error('Invalid configuration');
+    configureSubmission(config.submissionMode);
+    if (config.submissionMode === 'server-pilot') {
+      document.querySelector('.demo-badge').textContent = 'Home pilot';
+      document.querySelector('.version').textContent = 'v0.2 pilot';
+      document.querySelector('.notice p').textContent = 'Home pilot: reports are saved on the central server. All names and equipment are fictional. Use test information only.';
+      document.querySelector('.submit-row p').textContent = 'Your report will be saved on the pilot server.';
+      byId('confirmation-title').textContent = 'Thanks. Your report has been saved.';
+      byId('confirmation-title').nextElementSibling.textContent = 'Saved on the pilot server. Starting a new report will not delete this one.';
+    }
     options(employee, config.employees, 'Select an employee');
     options(problem, config.problems, 'Select a problem category');
     for (const line of config.lines) {
@@ -152,6 +164,9 @@ async function init() {
     form.addEventListener('submit', handleSubmit);
     form.addEventListener('input', refreshErrors);
     form.addEventListener('change', refreshErrors);
+    form.addEventListener('input', () => { pendingReport = undefined; });
+    form.addEventListener('change', () => { pendingReport = undefined; });
+    byId('line-buttons').addEventListener('click', () => { pendingReport = undefined; });
     byId('start-new').addEventListener('click', resetReport);
     byId('load-status').hidden = true;
     form.hidden = false;
