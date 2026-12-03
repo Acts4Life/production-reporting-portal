@@ -129,9 +129,9 @@ async function init() {
     if (config.schemaVersion !== '1.0' || config.lines.length !== 12 || !config.employees.length || !config.problems.length) throw new Error('Invalid configuration');
     configureSubmission(config.submissionMode);
     if (config.submissionMode === 'server-pilot') {
-      document.querySelector('.demo-badge').textContent = 'Home pilot';
+      document.querySelector('.demo-badge').textContent = 'Pilot workspace';
       document.querySelector('.version').textContent = 'v0.2 pilot';
-      document.querySelector('.notice p').textContent = 'Home pilot: reports are saved on the central server. All names and equipment are fictional. Use test information only.';
+      document.querySelector('.notice p').textContent = 'Pilot reports are saved on the central server. All names and equipment are fictional. Use test information only.';
       document.querySelector('.submit-row p').textContent = 'Your report will be saved on the pilot server.';
       byId('confirmation-title').textContent = 'Thanks. Your report has been saved.';
       byId('confirmation-title').nextElementSibling.textContent = 'Saved on the pilot server. Starting a new report will not delete this one.';

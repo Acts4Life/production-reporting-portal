@@ -15,7 +15,7 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base);
     await page.locator('#report-form').waitFor({state:'visible'});
-    assert.match(await page.locator('.demo-badge').textContent(), /Home pilot/);
+    assert.match(await page.locator('.demo-badge').textContent(), /Pilot workspace/);
     assert.match(await page.locator('.notice').textContent(), /saved on the central server/);
     await page.locator('#submit-report').click();
     assert.equal(await page.locator('#error-summary').isVisible(),true);

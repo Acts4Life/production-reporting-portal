@@ -1,14 +1,19 @@
 #!/bin/sh
 set -eu
-# Run as root from an unpacked, reviewed source bundle on Debian.
+# Run as root from an unpacked, reviewed source bundle on Ubuntu or Debian.
 [ "$(id -u)" = 0 ] || { echo 'Run with sudo.' >&2; exit 1; }
-mountpoint -q /srv/portal-data || { echo 'Mount the separate data disk at /srv/portal-data first.' >&2; exit 1; }
 cd "$(dirname "$0")/.."
+sh deploy/preflight.sh
+python3 -m unittest discover -s tests -p test_server.py -v
 id portal >/dev/null 2>&1 || useradd --system --home-dir /nonexistent --shell /usr/sbin/nologin portal
-backup_dir="/var/backups/portal-deploy-$(date -u +%Y%m%dT%H%M%SZ)"
-mkdir -p "$backup_dir"
+mkdir -p /var/backups
+backup_dir="$(mktemp -d /var/backups/portal-deploy-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX)"
+echo "Deployment backups: $backup_dir"
 if [ -d /opt/production-reporting-portal ]; then
     cp -a /opt/production-reporting-portal "$backup_dir/app"
+fi
+if [ -f /srv/portal-data/reports.sqlite3 ]; then
+    python3 server/portal.py backup --data /srv/portal-data --output "$backup_dir/reports.sqlite3"
 fi
 for unit in portal.service portal-backup.service portal-backup.timer; do
     if [ -f "/etc/systemd/system/$unit" ]; then cp -p "/etc/systemd/system/$unit" "$backup_dir/"; fi
@@ -26,4 +31,8 @@ install -m 644 deploy/portal.service deploy/portal-backup.service deploy/portal-
 systemctl daemon-reload
 systemctl enable --now portal.service portal-backup.timer
 systemctl is-active portal.service
+curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-connrefused --max-time 3 http://127.0.0.1:8080/api/health
+runuser -u portal -- python3 /opt/production-reporting-portal/server/portal.py check --data /srv/portal-data
+echo
+echo 'Installed. Open http://<this-server-LAN-address>:8080/ from a client on the same network.'
 echo "Previous application and units (if any): $backup_dir"

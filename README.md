@@ -1,6 +1,12 @@
-# Production Reporting Portal v0.2 home pilot
+# Production Reporting Portal v0.2.1 LAN pilot
 
 A dependency-free employee reporting demo. White, forest-green, touch-friendly single page for phone, tablet, desktop and kiosk. All employee names, machines and parts are fictional. No employer branding or workplace records.
+
+## Install on your Ubuntu server at work
+
+Start with **[INSTALL-UBUNTU.md](INSTALL-UBUNTU.md)**. It includes Claude Code installation, private GitHub cloning, the exact deployment prompt, separate-data-disk preparation, service installation and acceptance checks. **[CLAUDE.md](CLAUDE.md)** is the entry file for Claude when opened inside this repository. Use this same repository at work; no connection to the home server or new implementation is needed.
+
+The static demo commands below do not save reports. For the shared server, Claude should use `sudo sh deploy/install.sh` after the data disk is mounted.
 
 ## Home server pilot
 
@@ -85,6 +91,8 @@ This release is distributed through the private GitHub repository above. The hom
 The local repository and source bundle can be reviewed and run without GitHub. Browser evidence covers Chromium emulation, not physical phones, iOS Safari, assistive technology certification or an unattended kiosk deployment. The home server saves fictional reports but does not authenticate employees. Work deployment, HTTPS and access control require a separate rollout configuration.
 
 ## Change record
+
+- 2026-12-02: Added an Ubuntu/Claude deployment handoff, read-only preflight checks, installer backend tests and readiness polling, consistent pre-update DB backups, and repeat-install verification. The home VM was not changed by this handoff. Documentation/install backups remain in the NOVA workspace under `Packages/Paperclip-Sandbox/backups/production-reporting-portal-20261202/*pre-ubuntu-handoff-20261202`.
 
 - 2026-12-02: Added a private home-server pilot with validated SQLite saving, idempotent retries, backup/export tools, Debian systemd deployment and a small Windows EXE launcher. Static demo behavior remains available. Detailed deployment, verification and backup record: [HOME-PILOT.md](HOME-PILOT.md). Previous README: NOVA `Packages/Paperclip-Sandbox/backups/production-reporting-portal-20261202/README.md.pre-server-20261202`.
 
