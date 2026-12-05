@@ -1,19 +1,56 @@
-
-> production-reporting-portal@0.1.0 test
-> node --test tests/report.test.mjs
-
-✔ fictional configuration has 12 distinct lines and unique cascading IDs (0.966516ms)
-✔ same-day, midnight, quarter hour and equal times have defined duration (0.901616ms)
-✔ all 9,216 supported time pairs calculate correctly (8.123198ms)
-✔ malformed and non-quarter-hour times are rejected (0.395088ms)
-✔ every required field is rejected when missing (0.680703ms)
-✔ mismatched line, machine and part cannot cross the submission boundary (0.391649ms)
-✔ standard JSON receipt is simulated, copied and contains normalized values (4.011402ms)
-ℹ tests 7
+$ node --test tests/report.test.mjs
+exit: 0
+✔ example and arbitrary nonempty cardinalities validate without mutation; scoped child IDs may repeat (15.343746ms)
+✔ configuration rejects malformed structure and IDs/names at every level (13.014343ms)
+✔ every supported undated quarter-hour pair retains wrap/equal behavior and all duration fields (12.974504ms)
+✔ malformed and non-quarter-hour times are rejected on either side (0.579668ms)
+✔ dated civil arithmetic handles month/year/leap/century/DST boundaries, including years below 100 (0.783307ms)
+✔ same-day nonnegative times and single-side fallback preserve optional values (0.623798ms)
+✔ empty optional dates differ from malformed or impossible dates (0.943607ms)
+✔ report boundary checks every selection and parent relationship; trims and bounds description (0.990256ms)
+✔ local receipt preserves text/JSON and report identity without network, storage, mutation or mode switch (1.173136ms)
+ℹ tests 9
 ℹ suites 0
-ℹ pass 7
+ℹ pass 9
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 80.445738
+ℹ duration_ms 112.11207
+
+$ python3 -m unittest discover -s tests -p test_server.py -v
+exit: 0
+test_cli_exports_legacy_and_dated_rows (test_server.ServerTests.test_cli_exports_legacy_and_dated_rows) ... ok
+test_concurrent_retries_and_conflict (test_server.ServerTests.test_concurrent_retries_and_conflict) ... ok
+test_config_validation_and_fresh_config_lookup (test_server.ServerTests.test_config_validation_and_fresh_config_lookup) ... ok
+test_dated_duration_and_persistence (test_server.ServerTests.test_dated_duration_and_persistence) ... ok
+test_http_boundary (test_server.ServerTests.test_http_boundary) ... 127.0.0.1 - - [05/Dec/2026 01:55:48] "GET /data/config.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 01:55:48] "GET /.git/config HTTP/1.1" 404 -
+127.0.0.1 - - [05/Dec/2026 01:55:48] "GET /server/portal.py HTTP/1.1" 404 -
+127.0.0.1 - - [05/Dec/2026 01:55:48] "GET /var/reports.sqlite3 HTTP/1.1" 404 -
+127.0.0.1 - - [05/Dec/2026 01:55:48] "GET /api/reports HTTP/1.1" 404 -
+127.0.0.1 - - [05/Dec/2026 01:55:48] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 01:55:48] "GET /js/pilot-app.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 01:55:48] "GET /js/submission-pilot.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 01:55:48] "GET /js/static-app.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 01:55:48] "POST /api/reports HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 01:55:48] "POST /api/reports HTTP/1.1" 400 -
+127.0.0.1 - - [05/Dec/2026 01:55:48] "POST /api/reports HTTP/1.1" 403 -
+ok
+test_installer_seeds_fresh_and_preserves_existing_config (test_server.ServerTests.test_installer_seeds_fresh_and_preserves_existing_config) ... ok
+test_invalid_dates_and_negative_ranges (test_server.ServerTests.test_invalid_dates_and_negative_ranges) ... ok
+test_invalid_reports_do_not_save (test_server.ServerTests.test_invalid_reports_do_not_save) ... ok
+test_legacy_saved_record_retry_without_rewriting (test_server.ServerTests.test_legacy_saved_record_retry_without_rewriting) ... ok
+test_persist_reopen_and_restore (test_server.ServerTests.test_persist_reopen_and_restore) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.284s
+
+OK
+
+$ sh -n deploy/install.sh deploy/configure.sh deploy/preflight.sh
+exit: 0
+
+$ node --check (all js/*.js and tests/*.mjs)
+exit: 0
+PASS

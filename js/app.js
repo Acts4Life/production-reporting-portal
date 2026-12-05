@@ -1,9 +1,8 @@
-import { calculateDowntime, buildReport, submitReport, configureSubmission } from './submission.js';
+import { calculateDowntime, buildReport, submitReport, validateConfig } from './submission.js';
 
 const byId = id => document.getElementById(id);
 const form = byId('report-form');
 const employee = byId('employee');
-const search = byId('employee-search');
 const machine = byId('machine');
 const part = byId('part');
 const problem = byId('problem');
@@ -15,16 +14,11 @@ let config;
 let selectedLine = '';
 let submitting = false;
 let pendingReport;
+let sendReport = submitReport;
 
 function options(select, items, placeholder, selected = '') {
   select.replaceChildren(new Option(placeholder, ''), ...items.map(item => new Option(item.name, item.id)));
   select.value = items.some(item => item.id === selected) ? selected : '';
-}
-function filterEmployees() {
-  const current = employee.value;
-  const query = search.value.trim().toLocaleLowerCase();
-  const items = config.employees.filter(item => item.name.toLocaleLowerCase().includes(query));
-  options(employee, items, items.length ? 'Select an employee' : 'No matching employees', current);
 }
 function selectLine(id) {
   selectedLine = id;
@@ -44,11 +38,23 @@ function showDuration() {
     byId('duration').append('— ');
     detail.textContent = 'minutes / hours';
   } else {
-    const result = calculateDowntime(start.value, end.value);
-    byId('duration').append(`${result.durationMinutes} min`);
-    detail.textContent = `${result.durationHours.toFixed(2)} hours${result.crossesMidnight ? ' · next day' : ''}`;
+    try {
+      const result = currentDuration();
+      byId('duration').append(result.multiDay ? `${result.durationDays.toFixed(4)} days` : `${result.durationMinutes} min`);
+      detail.textContent = result.multiDay ? 'Across calendar dates' : `${result.durationHours.toFixed(2)} hours${result.crossesMidnight ? ' · next day' : ''}`;
+    } catch (error) {
+      byId('duration').append('Check dates');
+      detail.textContent = error.message;
+    }
   }
   byId('duration').append(detail);
+}
+function currentDuration() {
+  for (const side of ['start', 'end']) {
+    const input = byId(`${side}-date`);
+    if (input.validity.badInput || !input.checkValidity()) throw new Error('Enter a valid date from 0001-01-01 to 9999-12-31, or clear it.');
+  }
+  return calculateDowntime(start.value, end.value, byId('start-date').value, byId('end-date').value);
 }
 function clearErrors() {
   errorSummary.hidden = true;
@@ -62,10 +68,20 @@ function refreshErrors() {
   for (const field of fields) {
     if (field.checkValidity() && field.value.trim()) field.removeAttribute('aria-invalid');
   }
-  if (selectedLine && fields.every(field => field.checkValidity() && field.value.trim())) clearErrors();
+  if (selectedLine && fields.every(field => field.checkValidity() && field.value.trim())) {
+    try { currentDuration(); clearErrors(); } catch { /* Keep the date error until corrected. */ }
+  }
 }
 function resetReport() {
   form.reset();
+  pendingReport = undefined;
+  for (const side of ['start', 'end']) {
+    byId(`${side}-date`).value = '';
+    byId(`${side}-date-field`).hidden = true;
+    byId(`${side}-add-date`).setAttribute('aria-expanded', 'false');
+    byId(`${side}-add-date`).textContent = '+ Add date';
+    byId(`${side}-add-date`).setAttribute('aria-label', `Add ${side} date`);
+  }
   options(employee, config.employees, 'Select an employee');
   selectLine('');
   clearErrors();
@@ -74,7 +90,7 @@ function resetReport() {
   byId('report-json').textContent = '';
   byId('confirmation').hidden = true;
   form.hidden = false;
-  search.focus();
+  employee.focus();
 }
 function summaryRow(label, value) {
   const term = document.createElement('dt'), definition = document.createElement('dd');
@@ -98,14 +114,16 @@ async function handleSubmit(event) {
   submitting = true;
   byId('submit-report').disabled = true;
   try {
-    const report = pendingReport || buildReport({ employeeId: employee.value, lineId: selectedLine, machineId: machine.value, partId: part.value, problemId: problem.value, start: start.value, end: end.value, description: description.value }, config);
+    currentDuration();
+    const report = pendingReport || buildReport({ employeeId: employee.value, lineId: selectedLine, machineId: machine.value, partId: part.value, problemId: problem.value, start: start.value, end: end.value, startDate: byId('start-date').value, endDate: byId('end-date').value, description: description.value }, config);
     pendingReport = report;
-    const receipt = await submitReport(report);
+    const receipt = await sendReport(report);
     const result = receipt.report;
     byId('report-summary').replaceChildren();
     summaryRow('Employee', result.employee.name);
     summaryRow('Equipment', `${result.line.name} / ${result.machine.name}`);
-    summaryRow('Downtime', `${result.downtime.durationMinutes} minutes / ${result.downtime.durationHours.toFixed(2)} hours`);
+    const downtime = result.downtime;
+    summaryRow('Downtime', downtime.multiDay ? `${downtime.durationDays.toFixed(4)} days` : `${downtime.durationMinutes} minutes / ${downtime.durationHours.toFixed(2)} hours${downtime.crossesMidnight ? ' · next day' : ''}`);
     byId('report-json').textContent = JSON.stringify(result, null, 2);
     pendingReport = undefined;
     form.hidden = true;
@@ -121,16 +139,15 @@ async function handleSubmit(event) {
   }
 }
 
-async function init() {
+export async function init(transport = submitReport, pilot = false) {
+  sendReport = transport;
   try {
     const response = await fetch('./data/config.json', { cache: 'no-store' });
     if (!response.ok) throw new Error('Configuration unavailable');
-    config = await response.json();
-    if (config.schemaVersion !== '1.0' || config.lines.length !== 12 || !config.employees.length || !config.problems.length) throw new Error('Invalid configuration');
-    configureSubmission(config.submissionMode);
-    if (config.submissionMode === 'server-pilot') {
+    config = validateConfig(await response.json());
+    if (pilot) {
       document.querySelector('.demo-badge').textContent = 'Pilot workspace';
-      document.querySelector('.version').textContent = 'v0.2 pilot';
+      document.querySelector('.version').textContent = 'v0.3.0 pilot';
       document.querySelector('.notice p').textContent = 'Pilot reports are saved on the central server. All names and equipment are fictional. Use test information only.';
       document.querySelector('.submit-row p').textContent = 'Your report will be saved on the pilot server.';
       byId('confirmation-title').textContent = 'Thanks. Your report has been saved.';
@@ -153,7 +170,23 @@ async function init() {
       start.add(new Option(time, time));
       end.add(new Option(time, time));
     }
-    search.addEventListener('input', filterEmployees);
+    for (const side of ['start', 'end']) {
+      const toggle = byId(`${side}-add-date`), input = byId(`${side}-date`), field = byId(`${side}-date-field`);
+      toggle.addEventListener('click', () => {
+        const reveal = field.hidden;
+        field.hidden = !reveal;
+        toggle.setAttribute('aria-expanded', String(reveal));
+        toggle.textContent = reveal ? 'Remove date' : '+ Add date';
+        toggle.setAttribute('aria-label', `${reveal ? 'Remove' : 'Add'} ${side} date`);
+        if (reveal) input.focus();
+        else input.value = '';
+        pendingReport = undefined;
+        showDuration();
+        refreshErrors();
+      });
+      input.addEventListener('input', showDuration);
+      input.addEventListener('change', showDuration);
+    }
     machine.addEventListener('change', () => {
       const selectedMachine = config.lines.find(item => item.id === selectedLine)?.machines.find(item => item.id === machine.value);
       options(part, selectedMachine?.parts || [], selectedMachine ? 'Select a part number' : 'Select a machine first');
@@ -171,8 +204,7 @@ async function init() {
     byId('load-status').hidden = true;
     form.hidden = false;
   } catch {
-    byId('load-status').textContent = 'The demo configuration could not load. Serve this folder over local HTTP using the README instructions, then reload.';
+    byId('load-status').textContent = 'The demo configuration could not load. Copy data/config.example.json to data/config.json, validate it, and serve this folder over HTTP using the README instructions, then reload.';
     byId('load-status').setAttribute('role', 'alert');
   }
 }
-init();

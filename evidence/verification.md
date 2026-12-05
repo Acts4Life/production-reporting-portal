@@ -1,54 +1,20 @@
-# Build verification, 2026-12-02
+# v0.3.0 verification — 2026-12-04 Central
 
-## Successful executor steps
+The implementation was prepared through Paperclip using GPT-6.1 with high reasoning, then independently reviewed and tested before the GitHub update. Every baseline source hash was checked against Git blobs at `718ecc5eac0a8be95848e1bfba694f2bdf2ba12b`. Final review corrected the days-only display and widened date controls on small phones.
 
-- `npm test` from the repository: exit 0, **7 tests passed, 0 failed**, including all **9,216** supported quarter-hour time pairs. Full output: `unit-results.txt`.
-- Actual entry-point browser harness: exit 0, **4 viewport suites passed**. Chromium **159.0.8154.6**, Playwright **1.65.2**, Node **24.22.2**. Machine-readable results: `browser-results.json`.
+## Passed checks
 
-Exact browser execution from the shared task workspace (repository parent):
+- `node --test tests/report.test.mjs`: **9 passed**, including all 9,216 undated quarter-hour pairs, calendar boundaries and errors, single-date fallback, arbitrary nonempty configuration sizes, scoped IDs, report relationships, trimmed description limits, and a local receipt with network/storage access guarded against.
+- `python3 -m unittest discover -s tests -p test_server.py -v`: **10 passed** on Linux. Covers save/reopen/backup, concurrent retries/conflicts, HTTP protections, dated reports, legacy retries without rewriting stored records, CSV dates, malformed config, and configuration initialization/preservation. Windows also passed its nine applicable tests; its POSIX installer test was skipped there and passed on Linux.
+- `node --check` on every `js/*.js` and `tests/*.mjs`: passed.
+- `sh -n deploy/install.sh deploy/configure.sh deploy/preflight.sh`: passed.
+- `node tests/browser.mjs`: **4 static viewport suites passed**, at 1440×1100, 768×1024, 390×844 and 320×740. Checks plain employee selection, field order, cascading resets, 96 time options, optional date errors/fallback/reset, days-only display for different dates, receipt flow, text-only rendering, no report network traffic or browser storage, no horizontal overflow and control targets of at least 44px.
+- `node tests/pilot-browser.mjs`: **4 pilot viewport suites passed** against a disposable loopback server with temporary SQLite data. Checks dated saving, lost-receipt retries with the same UUID, preserved form contents after failure, reset/reload, overflow and JavaScript errors. The database contained exactly four unique dated reports after the retry tests. The temporary server and database were closed afterwards.
+- Desktop and small-phone screenshots were visually inspected. Full date values are visible on narrow screens. Generated screenshots and browser JSON are ignored local artifacts; obsolete tracked screenshots were removed.
+- Tests used the fictional example or temporary fixtures, without requiring ignored `data/config.json`. Git ignore/tracking checks confirmed that the local configuration is excluded and the example is tracked.
 
-```sh
-FONTCONFIG_FILE="$PWD/.test-tools/fonts.conf" LD_LIBRARY_PATH="$PWD/.test-tools/sysroot/usr/lib/x86_64-linux-gnu:$PWD/.test-tools/sysroot/lib/x86_64-linux-gnu" TMPDIR="$PWD/.test-tools/tmp" PLAYWRIGHT_BROWSERS_PATH="$PWD/.browser-cache" PLAYWRIGHT_MODULE="$PWD/.test-tools/node_modules/playwright/index.mjs" node production-reporting-portal/tests/browser.mjs
-```
+Browser verification used Chromium 159.0.8154.6 and existing Playwright 1.65.2 development tooling, with its previously extracted libraries/fonts. No application dependencies or system packages were installed. Logic tests also passed on Node.js 26.4.0; Linux checks used Node.js 24.22.2 and Python 3.13.5.
 
-This sandbox lacked browser libraries and font configuration. Development dependencies, browser binaries, extracted Debian Bookworm shared libraries, fonts and cache were placed only in sibling `.test-tools/` and `.browser-cache/` directories. No system packages were installed, no services restarted, and no visible desktop used. Those development directories are excluded from the source artifact. For an ordinary development environment, use the simpler README browser command.
+## Limits
 
-## Entry-point acceptance checks
-
-Each viewport suite opens the real `index.html` through loopback HTTP and exercises UI controls. It checks:
-
-- Exact field order, all 12 line buttons and initial disabled machine/part fields.
-- Empty-form rejection, unknown employee search, case-insensitive search and selection.
-- Machine options filtered by line, part options filtered by machine, both cascading resets.
-- 96 selectable times per clock plus the empty placeholder, quarter-hour values only.
-- Same-day `08:00 → 09:15 = 75 minutes / 1.25 hours` and midnight `23:45 → 00:15 = 30 minutes / 0.50 hours`, with next-day label.
-- Whitespace-only description rejection and removal of error messages after correction.
-- Simulated JSON confirmation, selected IDs, correct duration, `mode: local-demo`.
-- HTML-shaped description displayed as text with no interpreted image element.
-- No local/session storage writes; no report network request. All observed requests are GETs for the entry HTML, stylesheet, two JS modules and fictional configuration, on the loopback origin.
-- Start-new clears all selections, search, duration and receipt; configuration remains usable after reload.
-- No JavaScript page errors, no horizontal document overflow, all line and submit buttons at least 44×44 CSS pixels.
-
-| Layout | Viewport | Document width | Line grid | Screenshots |
-| --- | --- | --- | --- | --- |
-| Desktop | 1440×1100 | 1440 | 6 columns | desktop-filled.png, desktop-confirmation.png |
-| Tablet | 768×1024 | 768 | 6 columns | tablet-filled.png, tablet-confirmation.png |
-| Phone | 390×844 | 390 | 3 columns | mobile-filled.png, mobile-confirmation.png |
-| Small phone | 320×740 | 320 | 3 columns | small-mobile-filled.png, small-mobile-confirmation.png |
-
-Full-page screenshots were captured from Chromium. Desktop and phone filled screenshots were visually inspected after the final validation-message fix. The implementation's automated tests are distinct from the separate independent QA task NOV-982.
-
-## Original build publication check
-
-- Existing GitHub connector authenticated as `Acts4Life`.
-- Connector metadata lookup for `Acts4Life/production-reporting-portal` returned **404 Not Found**, meaning absent or inaccessible. It is not a verified repository URL.
-- The installed connector exposes file/tree/commit operations but has no repository-creation operation.
-- `gh api user --jq .login` returned exit **4**, requesting CLI authentication. No credential files were read or printed.
-- Tool discovery found a repository-creation operation in an alternate integration, but reported **no active GitHub connection** for that operation. It was not executed; no connection or credential change was requested.
-- No remote push or Pages deployment occurred. No verified public repository or live demo URL is available. This is the brief's tested-source fallback.
-
-Physical devices, Safari, screen readers, a production backend and unattended kiosk operation remain unverified. Reports intentionally disappear when leaving or resetting the page. Equal times mean zero; durations of 24 hours or more are not represented.
-
-## GitHub handoff, 2026-12-02
-
-The publication checks above describe the original sandbox build. Ryan subsequently requested a repository he can clone at work. The existing host GitHub CLI authenticated as `Acts4Life`; the tested source was copied out of the NOV-980 workspace without changing that workspace. All seven logic tests passed again on the Windows checkout, including all 9,216 time pairs. Desktop and phone screenshots from the independent QA run were visually reviewed. The README now includes private-repository clone instructions and Python launch commands for Windows, macOS and Linux. The repository remains a local simulation with no persistent report storage.
+These are source and disposable local-test results. No existing live server, system service, deployment, network configuration or production data was changed. Ubuntu/systemd installation, Windows launcher compilation, physical phones, iOS Safari and assistive-technology certification were not tested for this release. `ubuntu-install.md` is historical baseline evidence and is labeled accordingly.

@@ -1,99 +1,91 @@
-# Production Reporting Portal v0.2.1 LAN pilot
+# Production Reporting Portal v0.3.0
 
-A dependency-free employee reporting demo. White, forest-green, touch-friendly single page for phone, tablet, desktop and kiosk. All employee names, machines and parts are fictional. No employer branding or workplace records.
+A dependency-free, single-page HTML/CSS/vanilla JavaScript reporting demo with an optional, separate Python/SQLite LAN pilot. No build step, npm runtime dependencies or external service is required. Names and equipment in the example are fictional. **Static reports are not sent or saved.**
 
-## Install on your Ubuntu server at work
+The source repository [Acts4Life/production-reporting-portal](https://github.com/Acts4Life/production-reporting-portal) is public. Keep real employee/equipment configuration, reports, backups and credentials outside version control. This source update makes no claim about live deployments.
 
-Start with **[INSTALL-UBUNTU.md](INSTALL-UBUNTU.md)**. It includes Claude Code installation, private GitHub cloning, the exact deployment prompt, separate-data-disk preparation, service installation and acceptance checks. **[CLAUDE.md](CLAUDE.md)** is the entry file for Claude when opened inside this repository. Use this same repository at work; no connection to the home server or new implementation is needed.
+## Start the static demo
 
-The static demo commands below do not save reports. For the shared server, Claude should use `sudo sh deploy/install.sh` after the data disk is mounted.
+Clone or unpack the source, then copy the fictional template before the first launch. Existing local configuration should be preserved when updating.
 
-## Home server pilot
+PowerShell:
 
-The new pilot server saves reports centrally in SQLite on a separate data disk. See [HOME-PILOT.md](HOME-PILOT.md) for the live home address, Windows flash-drive launcher, backups, export, deployment and migration instructions. Use fictional test information only. The original static demo remains available using the commands below; static mode still discards submissions.
+```powershell
+git clone https://github.com/Acts4Life/production-reporting-portal.git
+cd production-reporting-portal
+if (!(Test-Path data/config.json)) { Copy-Item data/config.example.json data/config.json }
+py -m http.server 8080 --bind 127.0.0.1
+```
 
-## Clone and run at work
-
-Repository: [Acts4Life/production-reporting-portal](https://github.com/Acts4Life/production-reporting-portal). This repository is private; sign in to GitHub as an account with access when cloning. GitHub Desktop's **Clone repository** also works.
-
-With Git and Python 3 installed, open a terminal in the folder where you keep projects:
+Unix:
 
 ```sh
 git clone https://github.com/Acts4Life/production-reporting-portal.git
 cd production-reporting-portal
-```
-
-On Windows:
-
-```powershell
-py -m http.server 8080 --bind 127.0.0.1
-```
-
-On macOS or Linux:
-
-```sh
+test -e data/config.json || cp data/config.example.json data/config.json
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open **http://127.0.0.1:8080/** in a modern browser. This is the tested user entry point. Serve the directory over HTTP; opening `index.html` with `file://` will prevent configuration loading in many browsers. No build, package install or external service is needed to use the portal. The Python server serves static files only.
+Open **http://127.0.0.1:8080/**. Any static HTTP server works; `file://` is unsupported because the page loads JSON and ES modules over HTTP. Missing or invalid configuration produces a setup message rather than an incomplete form. Static loading fetches only same-origin resources; submission simulates an in-memory receipt with a UUID and timestamp. Reload or Start new report discards it. There is no browser storage, report POST or offline queue in the static flow, even if a config contains an old `submissionMode` property.
 
-Keep the terminal open while using the portal; press **Ctrl+C** to stop it. If Windows has Python but no `py` launcher, use `python` instead. For later updates, run `git pull --ff-only` from the repository directory when your working tree is clean. If Git is unavailable, use GitHub's **Code → Download ZIP**, extract it and run the same Python command inside the extracted folder.
+## Configuration and fields
 
-## Flow
+`data/config.example.json` is the committed fictional template. **`data/config.json` is ignored and must remain untracked**; do not force-add it. Ignoring it does not hide what a static HTTP server serves, so use fictional information in any public demo. Real configuration must be supplied locally to an appropriately controlled installation.
 
-1. Search and select a fictional employee.
-2. Select one of twelve production line buttons.
-3. Select a machine for that line, then a part for that machine.
-4. Select a problem category, downtime start and end in 15-minute increments.
-5. Check the calculated minutes and hours; describe what happened and what was done.
-6. Submit Report to see a simulated confirmation and inspect the JSON. Start new report clears every input, selection, calculation and receipt.
+The schema is `schemaVersion: "1.0"`, `employees: [{id,name}]`, `lines: [{id,name,machines:[{id,name,parts:[{id,name}]}]}]`, and `problems: [{id,name}]`. Every array must be nonempty; any nonempty size is supported. IDs and names must be nonempty strings. IDs are unique within employees, lines and problems respectively, within each line's machines, and within each machine's parts. Reusing machine or part IDs under different parents is valid. The exported pure `validateConfig` validates on load and again inside `buildReport`; the pilot validates config before opening a database.
 
-Every report field is required. A line change clears machine and part; a machine change clears part. Changing the employee search removes a selection when it no longer matches. Descriptions are trimmed and limited to 2,000 characters. Text is displayed as text, never interpreted as HTML.
+Field order is Employee (plain select), production line (generated buttons), machine, part, problem, start time, end time and description. Machine waits for a line; part waits for a machine. Changing line clears machine and part; changing machine clears part. Each time select provides all 96 quarter-hour values. Description is required, trimmed and limited to 2,000 characters. Names, descriptions and JSON render as text, never HTML. Controls have at least 44px touch targets and visible keyboard focus.
 
-The clock uses 24-hour values. An end earlier than the start means the next day. Equal times mean zero minutes. A report covers less than 24 hours; multiple days, time zones, dates and daylight-saving transitions are outside v0.1.
+## Optional dates and duration
 
-## Files and local submission boundary
+Each time has an adjacent **+ Add date** button. It reveals a labeled optional date input and exposes `aria-expanded`; Remove date clears and hides it. Start new report clears dates, hides inputs and resets selections, duration, errors and receipt.
 
-- `index.html`: employee entry point and accessible labels.
-- `css/styles.css`: responsive layout, green accents, large controls, focus states.
-- `js/app.js`: configuration load, search, cascading selections, validation and confirmation.
-- `js/submission.js`: pure duration/report helpers and `submitReport(report)` integration boundary.
-- `data/config.json`: eight fictional employees, twelve lines, three machines per line, two parts per machine, six problem categories.
-- `tests/`: Node logic tests and a development-only Playwright entry-point harness.
-- `evidence/`: recorded browser checks and phone/tablet/desktop screenshots.
+`calculateDowntime(start, end, startDate = '', endDate = '')` returns `durationMinutes`, `durationHours`, `durationDays`, `crossesMidnight` and `multiDay`.
 
-`buildReport(values, config)` verifies identifiers against the configuration and their parent-child relationships. The standardized report contains `schemaVersion`, `reportId` (UUID), `createdAt` (UTC ISO timestamp), `mode: "local-demo"`, employee/line/machine/part/problem objects with IDs and display names, `downtime` with start, end, minutes, hours and `crossesMidnight`, and description.
+- With neither date, minutes are exactly `(endMinutes - startMinutes + 1440) % 1440`. An earlier end wraps into the next day; equal times mean zero. Display uses minutes / hours (two decimal places) with a next-day note when wrapping.
+- With either date, the absent date resolves internally to the supplied date. Supplied values must be strict `YYYY-MM-DD`, real Gregorian dates in years 0001 through 9999. Empty string means absent; null, whitespace and malformed or impossible dates are invalid. An omitted JavaScript argument also defaults to empty.
+- Any dated end before start is an error, including an earlier time on the same date or with only one date supplied. Same-date nonnegative ranges display minutes/hours and have `multiDay: false`.
+- Different resolved dates have `multiDay: true` and display days (four decimal places), even for less than 24 hours. For example, 23:45 on December 4 to 00:15 on December 5 is 30 minutes, 0.5 hours and **30/1440 days**, displayed as 0.0208 days. Stored numeric values are unrounded. `crossesMidnight` is true for any forward date boundary and for an undated time wrap.
 
-In static mode, `submitReport` returns `{status: "simulated", transport: "none", report}` without saving anything. The pilot server adds `submissionMode: "server-pilot"` to its configuration response, enabling a same-origin POST to `/api/reports`. The server validates selections, recalculates duration, assigns the saved timestamp and commits the report before returning `{status: "saved", transport: "server", report}`. An unchanged retry uses the same report ID and returns the existing receipt. Report bodies are not logged; no browser storage, analytics, third-party integration or supervisor dashboard is included.
+Dates/times represent civil calendar readings without timezone conversion. Each calendar day is exactly 1,440 minutes. Calculations ignore DST, host timezone and UTC offsets; this is not an elapsed-instant clock across DST changes. `buildReport` preserves the supplied date strings, leaving absent ones empty, while fallback happens only during calculation.
 
-## Tests
+## Separate LAN pilot
 
-Node 24 or a compatible recent Node version is needed for tests only:
+The original pilot, deployment scripts and Windows launcher remain available. See [INSTALL-UBUNTU.md](INSTALL-UBUNTU.md), [HOME-PILOT.md](HOME-PILOT.md) and [CLAUDE.md](CLAUDE.md) for installation and recovery guidance. The pilot is a fictional-data LAN test without authentication or HTTPS; access and data handling need site review before real use.
+
+For a disposable local pilot after copying the example:
 
 ```sh
-npm test
+python3 server/portal.py serve --data ./var --host 127.0.0.1 --port 8080
 ```
 
-The portal itself has no runtime dependencies. For optional browser tests, install Playwright as a separate development tool (not a portal dependency):
+The Python server explicitly serves the `pilot-app.js` bootstrap at its index route. That imports `submission-pilot.js` for POST; neither is imported by `static-app.js`. `submitReport` remains a local-only simulated boundary. Config cannot switch static transport. The pilot revalidates IDs, relationships, description and dates, recomputes durations and supplies server timestamps. SQLite stores the date and duration fields in its existing JSON payload, without a table migration. Old undated records remain readable, exportable and idempotently retryable; a reused UUID with changed report contents is rejected.
+
+The server defaults to `data/config.json` beside the application, independent of working directory, with `--config PATH` for explicit alternate config. Missing config fails with copy instructions before DB creation. The installer initializes a fresh target from a local config if supplied, otherwise from the fictional example. It validates and preserves any existing installed config even when the source has a different local config. It backs up the previous application and database before installation; its existing mount, port and service checks remain. Tests use examples and temporary fixtures, never the ignored real config.
+
+## Verification
+
+Node.js 20+ and Python 3.10+ are development tools, not browser runtime dependencies:
 
 ```sh
-npm install --prefix ../.test-tools --no-audit --no-fund playwright
-PLAYWRIGHT_BROWSERS_PATH="$PWD/../.browser-cache" ../.test-tools/node_modules/.bin/playwright install chromium
-PLAYWRIGHT_BROWSERS_PATH="$PWD/../.browser-cache" PLAYWRIGHT_MODULE="$PWD/../.test-tools/node_modules/playwright/index.mjs" npm run test:browser
+node --test tests/report.test.mjs
+python3 -m unittest discover -s tests -p test_server.py -v
+sh -n deploy/install.sh deploy/configure.sh deploy/preflight.sh
 ```
 
-The browser harness starts a temporary loopback server on a free port, opens the same `index.html` entry point, exercises the flow at 1440×1100, 768×1024, 390×844 and 320×740, records network traffic, asserts layout measurements and saves eight full-page screenshots. It closes the server/browser afterwards. Environments without a writable system temp directory can set `TMPDIR` to a writable development directory for both browser installation and execution. Browser binaries and test tooling are excluded from the source artifact.
+Node tests exercise config validation at each scope, arbitrary sizes, every undated quarter-hour pair, strict calendar/leap/year/month/DST boundaries, single-date fallback, invalid/negative ranges, relationships, trimmed text, XSS preservation and a local receipt with network/storage access guarded against. Python tests cover central saving, restore/integrity, concurrent retries, legacy payloads, dates, config seeding/preservation and HTTP allowlisting/origin checks. The installer tests only manipulate temporary directories; tests do not deploy or manage services.
 
-## Delivery and limits
+The optional Playwright harness requires separately installed development tooling and Chromium. It is not an application dependency. With Playwright available:
 
-This release is distributed through the private GitHub repository above. The home pilot runs privately on the home LAN. There is no public deployment or GitHub Pages deployment.
+```sh
+node tests/browser.mjs
+```
 
-The local repository and source bundle can be reviewed and run without GitHub. Browser evidence covers Chromium emulation, not physical phones, iOS Safari, assistive technology certification or an unattended kiosk deployment. The home server saves fictional reports but does not authenticate employees. Work deployment, HTTPS and access control require a separate rollout configuration.
+Or point `PLAYWRIGHT_MODULE` to an existing Playwright module entry. It serves the example fixture in memory at the config route, so no real config is needed. It checks desktop, tablet and phone field order, cascades, optional date validation/reset, full receipt flow, no POST/storage, XSS text rendering, overflow and 44px controls. Results/screenshots go to `evidence/`. `tests/pilot-browser.mjs` is a separate explicit integration test that saves fictional reports only to `PORTAL_TEST_URL`; use a disposable local pilot for verification. Set `TMPDIR` (Unix) or `TEMP` (Windows) to a writable directory if necessary.
 
-## Change record
+See `evidence/verification.md` for the actual checks and limitations of this release. Launcher compilation, service installation, physical browsers and live deployment require their respective environments and are not implied by unit test results.
 
-- 2026-12-02: Added an Ubuntu/Claude deployment handoff, read-only preflight checks, installer backend tests and readiness polling, consistent pre-update DB backups, and repeat-install verification. The home VM was not changed by this handoff. Documentation/install backups remain in the NOVA workspace under `Packages/Paperclip-Sandbox/backups/production-reporting-portal-20261202/*pre-ubuntu-handoff-20261202`.
+## Changes
 
-- 2026-12-02: Added a private home-server pilot with validated SQLite saving, idempotent retries, backup/export tools, Debian systemd deployment and a small Windows EXE launcher. Static demo behavior remains available. Detailed deployment, verification and backup record: [HOME-PILOT.md](HOME-PILOT.md). Previous README: NOVA `Packages/Paperclip-Sandbox/backups/production-reporting-portal-20261202/README.md.pre-server-20261202`.
-
-- 2026-12-02: Prepared the existing v0.1 build for Ryan's private GitHub repository, retained the independent QA browser evidence, re-ran all seven logic tests, and added Windows/macOS/Linux clone and launch instructions. Original build remains in the NOV-980 Paperclip workspace; documentation backups are in the NOVA workspace at `Packages/Paperclip-Sandbox/backups/production-reporting-portal-20261202/`.
+- **2026-12-04, v0.3.0:** Optional independent start/end dates, strict civil calendar validation, multi-day duration fields/display, plain employee select, arbitrary scoped configuration validation, ignored local config plus fictional template, local-only static receipt and explicit separate pilot transport. Pilot preserves dated payloads and legacy undated idempotency; installer preserves existing configuration. Updated tests and public-source/setup documentation.
+- 2026-12-02, v0.2.1: Existing Python SQLite pilot, systemd deployment/preflight, backup/export and Windows launcher handoff. Retained in this release.

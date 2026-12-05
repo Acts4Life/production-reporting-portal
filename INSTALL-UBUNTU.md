@@ -1,8 +1,8 @@
 # Install on an Ubuntu server with Claude Code
 
-Use this repository to reproduce the portal at work. No connection to Ryan's
-home network is required. Keep the GitHub repository private. Target: **Ubuntu
-Server 24.04 LTS**, Python 3.12 and systemd. Debian 13 is already deployed at home.
+Use this repository to reproduce the portal at work. No connection to another
+installation is required. The source repository is public; keep real config and reports private. Target: **Ubuntu
+Server 24.04 LTS**, Python 3.12 and systemd.
 Ubuntu installation rehearsal results are recorded in `evidence/ubuntu-install.md`.
 
 ## 1. Prepare the server
@@ -10,7 +10,7 @@ Ubuntu installation rehearsal results are recorded in `evidence/ubuntu-install.m
 Suggested pilot VM: 2 cores, **4 GB RAM minimum** (8 GB gives Claude more room),
 40 GB system disk and a separate 100 GB data disk. Give it a stable work-LAN
 address using your normal IT process. Internet access is needed to install
-packages, authenticate Claude and clone the private repo. The running portal
+packages, authenticate Claude and clone the public source repo. The running portal
 does not need an internet connection. Set the server's timezone deliberately;
 backup timer times follow that timezone.
 
@@ -45,9 +45,8 @@ git rev-parse HEAD
 claude
 ```
 
-Complete GitHub's device/browser sign-in yourself, using an account with access
-to this private repository. Repository-not-found can mean missing access; do not
-make it public or paste tokens into a prompt. GitHub SSH cloning is also fine
+The public source can also be cloned anonymously with HTTPS. If using GitHub
+CLI, complete its browser sign-in yourself; never paste tokens into a prompt. GitHub SSH cloning is also fine
 if you already have an authorized work SSH identity.
 
 Paste this into Claude **after entering the cloned repository**:
@@ -110,6 +109,17 @@ guard fails, stop and inspect; do not remove guards to make it run.
 
 ## 4. Install and verify
 
+Before first launch copy the fictional template locally if needed:
+
+```sh
+test -e data/config.json || cp data/config.example.json data/config.json
+```
+
+The ignored local config must remain untracked. A fresh installer uses a supplied
+local config or the example. An existing installed config is preserved and
+validated before stopping the service; source config never overwrites it.
+
+
 From the repository:
 
 ```sh
@@ -130,7 +140,7 @@ confirm the count is unchanged. Do not submit real employee or operational data
 until workplace approval, access control and HTTPS are configured.
 
 The installer checks for a separate mount and refuses a port conflict. It runs
-four Python integration tests, backs up any existing DB/application/units, starts
+the Python integration suite, backs up any existing DB/application/units, starts
 the service and polls health. If it fails, inspect `journalctl -u portal -n 60`;
 do not claim success or rebuild the app from scratch. Rollback files are under
 the printed `/var/backups/portal-deploy-*` directory. No automatic firewall or
@@ -153,12 +163,10 @@ Arrange a copy to your approved work backup destination before collecting real
 records. The home Windows backup task is not installed or needed at work.
 See HOME-PILOT.md for recovery mechanics; use work paths and addresses.
 
-For Windows clients, download `ProductionReporting-Windows-Work-Pilot.zip` from the private GitHub release,
+For Windows clients, download `ProductionReporting-Windows-Work-Pilot.zip` from an approved build artifact,
 extract it, and edit **`portal-url.txt`** to the actual work URL. Keep it beside
 `ProductionReporting.exe`; copy both onto PCs from the flash drive. No rebuild
-is needed just to change the URL. The home URL in the old ZIP will not reach
-your work server. The work ZIP uses a placeholder address that must also be
-replaced before use. The unsigned launcher may require approval under work policy.
+is needed just to change the URL. Any placeholder or previous installation address must be replaced before use. The unsigned launcher may require approval under work policy.
 
 The final handoff should list: installed commit, Ubuntu version, actual URL,
 data disk/mount/free space, restart-persistence result, database integrity, daily

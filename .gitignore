@@ -11,3 +11,10 @@ var/
 *.sqlite3-*
 __pycache__/
 dist/
+
+# Local employee/equipment configuration must never be committed.
+/data/config.json
+
+# Generated browser evidence is local test output.
+/evidence/*.png
+/evidence/browser-results.json

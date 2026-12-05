@@ -14,6 +14,9 @@ import re
 import shutil
 import sqlite3
 import uuid
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from configuration import validate_config
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
@@ -22,17 +25,23 @@ ASSETS = {'/': ('index.html', 'text/html; charset=utf-8'),
           '/index.html': ('index.html', 'text/html; charset=utf-8'),
           '/css/styles.css': ('css/styles.css', 'text/css'),
           '/js/app.js': ('js/app.js', 'text/javascript'),
-          '/js/submission.js': ('js/submission.js', 'text/javascript')}
+          '/js/submission.js': ('js/submission.js', 'text/javascript'),
+          '/js/static-app.js': ('js/static-app.js', 'text/javascript'),
+          '/js/pilot-app.js': ('js/pilot-app.js', 'text/javascript'),
+          '/js/submission-pilot.js': ('js/submission-pilot.js', 'text/javascript')}
 
 def now():
     return dt.datetime.now(dt.timezone.utc).isoformat().replace('+00:00', 'Z')
 
 class Store:
-    def __init__(self, data):
+    def __init__(self, data, config_path=None):
+        config_path = Path(config_path) if config_path is not None else ROOT / 'data/config.json'
+        if not config_path.is_file():
+            raise ValueError('Missing config: copy data/config.example.json to data/config.json, or supply --config.')
+        self.config = validate_config(json.loads(config_path.read_text(encoding='utf-8')))
         self.data = Path(data)
         self.data.mkdir(parents=True, exist_ok=True)
         self.path = self.data / 'reports.sqlite3'
-        self.config = json.loads((ROOT / 'data/config.json').read_text(encoding='utf-8'))
         with self.connect() as db:
             db.execute('PRAGMA journal_mode=WAL')
             db.execute('CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, created TEXT NOT NULL, payload TEXT NOT NULL)')
@@ -64,17 +73,39 @@ class Store:
         part = choose(machine['parts'], raw['part'])
         problem = choose(self.config['problems'], raw['problem'])
         start, end = raw['downtime']['start'], raw['downtime']['end']
-        if any(not isinstance(t, str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):(?:00|15|30|45)', t) for t in (start, end)):
+        if any(not isinstance(t, str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):(?:00|15|30|45)', t) for t in (start, end)):
             raise ValueError('Choose times in 15-minute increments.')
         minute = lambda t: int(t[:2]) * 60 + int(t[3:])
-        duration = (minute(end) - minute(start)) % 1440
+        start_date = raw['downtime'].get('startDate', '')
+        end_date = raw['downtime'].get('endDate', '')
+        def calendar_date(value):
+            if not isinstance(value, str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value):
+                raise ValueError('Use dates in YYYY-MM-DD format.')
+            return dt.date.fromisoformat(value)
+        if start_date != '':
+            calendar_date(start_date)
+        if end_date != '':
+            calendar_date(end_date)
+        multi_day = False
+        if start_date == '' and end_date == '':
+            duration = (minute(end) - minute(start)) % 1440
+            crosses_midnight = end < start
+        else:
+            first, last = calendar_date(start_date or end_date), calendar_date(end_date or start_date)
+            duration = (last - first).days * 1440 + minute(end) - minute(start)
+            if duration < 0:
+                raise ValueError('End date and time must not be before start date and time.')
+            multi_day = last != first
+            crosses_midnight = last > first
         description = raw['description']
         if not isinstance(description, str) or not 1 <= len(description.strip()) <= 2000:
             raise ValueError('Enter a description of 1 to 2,000 characters.')
         report = {'schemaVersion': '1.0', 'reportId': report_id, 'mode': 'server-pilot',
                   'description': description.strip(),
                   'downtime': {'start': start, 'end': end, 'durationMinutes': duration,
-                               'durationHours': duration / 60, 'crossesMidnight': end < start}}
+                               'startDate': start_date, 'endDate': end_date,
+                               'durationHours': duration / 60, 'durationDays': duration / 1440,
+                               'crossesMidnight': crosses_midnight, 'multiDay': multi_day}}
         for key, value in [('employee', employee), ('line', line), ('machine', machine), ('part', part), ('problem', problem)]:
             report[key] = {'id': value['id'], 'name': value['name']}
         return report
@@ -87,7 +118,8 @@ class Store:
             existing = db.execute('SELECT payload FROM reports WHERE id=?', (report['reportId'],)).fetchone()
             if existing:
                 saved = json.loads(existing[0])
-                comparable = {k: v for k, v in saved.items() if k != 'createdAt'}
+                # Normalize legacy undated payloads in memory, without rewriting stored records.
+                comparable = self.normalize(saved)
                 if comparable != report:
                     raise FileExistsError('This report ID has already been saved with different contents.')
                 return saved
@@ -134,7 +166,11 @@ def make_server(store, host='127.0.0.1', port=8080):
                 self.send(200, {**store.config, 'submissionMode': 'server-pilot'})
             elif path in ASSETS:
                 filename, mime = ASSETS[path]
-                self.send(200, (ROOT / filename).read_bytes(), mime)
+                body = (ROOT / filename).read_bytes()
+                if filename == 'index.html':
+                    # The pilot server explicitly selects the POST bootstrap. Static files do not.
+                    body = body.replace(b'js/static-app.js', b'js/pilot-app.js')
+                self.send(200, body, mime)
             else:
                 self.send(404, {'error': 'Not found'})
 
@@ -173,8 +209,9 @@ def main():
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=8080)
     parser.add_argument('--output')
+    parser.add_argument('--config', help='Configuration path; defaults to data/config.json beside the application')
     args = parser.parse_args()
-    store = Store(args.data)
+    store = Store(args.data, args.config)
     if args.action == 'serve':
         make_server(store, args.host, args.port).serve_forever()
     elif args.action == 'backup':
@@ -194,11 +231,12 @@ def main():
             parser.error('--output is required')
         with store.connect() as db, open(args.output, 'x', newline='', encoding='utf-8-sig') as output:
             writer = csv.writer(output)
-            writer.writerow(['Report ID', 'Saved UTC', 'Employee', 'Line', 'Machine', 'Part', 'Problem', 'Start', 'End', 'Minutes', 'Description'])
+            writer.writerow(['Report ID', 'Saved UTC', 'Employee', 'Line', 'Machine', 'Part', 'Problem', 'Start', 'End', 'Start date', 'End date', 'Minutes', 'Hours', 'Days', 'Description'])
             for (payload,) in db.execute('SELECT payload FROM reports ORDER BY created'):
                 r = json.loads(payload)
                 row = [r['reportId'], r['createdAt'], *[r[k]['name'] for k in ['employee', 'line', 'machine', 'part', 'problem']],
-                       r['downtime']['start'], r['downtime']['end'], r['downtime']['durationMinutes'], r['description']]
+                       r['downtime']['start'], r['downtime']['end'], r['downtime'].get('startDate', ''), r['downtime'].get('endDate', ''),
+                       r['downtime']['durationMinutes'], r['downtime']['durationHours'], r['downtime'].get('durationDays', r['downtime']['durationMinutes'] / 1440), r['description']]
                 writer.writerow(["'" + v if isinstance(v, str) and v.lstrip().startswith(('=', '+', '-', '@')) else v for v in row])
 
 if __name__ == '__main__':

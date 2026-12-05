@@ -1,8 +1,10 @@
-# Ubuntu installation rehearsal — 2026-12-02 Central
+# Historical Ubuntu installation rehearsal, 2026-12-02
+
+Baseline evidence only. This rehearsal has not been rerun for v0.3.0; see verification.md for current results.
 
 Test environment: official `docker.io/library/ubuntu:24.04` image, reporting
 Ubuntu 24.04.5 LTS; Python 3.12, systemd 255.4. Disposable rootless Podman
-containers on nova-forge's existing Linux test engine, with systemd as PID 1.
+containers on a local Linux test engine, with systemd as PID 1.
 The installation data path was an isolated tmpfs mount, not a physical disk.
 The home portal VM was not changed.
 
@@ -23,9 +25,7 @@ The home portal VM was not changed.
   rejected by preflight with exit 1 and an actionable message. This is expected
   refusal, not an installation failure.
 
-Rehearsal support scripts are retained outside the distributable app in NOVA
-`Infrastructure/Nova-Hive/portal-build-20261202/ubuntu-rehearsal.Containerfile`
-and `ubuntu-verify.sh`. Test containers were stopped after verification.
+The original rehearsal support scripts are not part of this source handoff.
 
 ## Limits
 

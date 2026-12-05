@@ -1,4 +1,4 @@
-// Development-only harness. No browser package is loaded by the portal.
+// Optional development harness. No browser dependency is loaded by the portal.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -7,56 +7,70 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const evidence = resolve(root, 'evidence');
+const fixture = JSON.parse(await readFile(resolve(root,'data/config.example.json')));
 await mkdir(evidence,{recursive:true});
 const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json'};
 const server = createServer(async (req,res) => {
   try {
-    const path = resolve(root, '.' + decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/\/$/,'/index.html'));
+    const pathname = new URL(req.url,'http://localhost').pathname;
+    if (pathname === '/data/config.json') {
+      res.setHeader('Content-Type','application/json');
+      // A stale pilot flag cannot turn a static page into a network submitter.
+      return res.end(JSON.stringify({...fixture,submissionMode:'server-pilot'}));
+    }
+    const path = resolve(root, '.' + decodeURIComponent(pathname).replace(/\/$/,'/index.html'));
     if(!path.startsWith(root + sep) && path !== root) throw new Error('Out of root');
     res.setHeader('Content-Type',types[extname(path)] || 'application/octet-stream');
     res.end(await readFile(path));
   } catch {res.statusCode=404;res.end('Not found');}
 });
 await new Promise(done => server.listen(0,'127.0.0.1',done));
-const base = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({headless:true});
+let browser;
 const results = [];
 try {
+  browser = await chromium.launch({headless:true});
   for(const viewport of [{name:'desktop',width:1440,height:1100},{name:'tablet',width:768,height:1024},{name:'mobile',width:390,height:844},{name:'small-mobile',width:320,height:740}]) {
     const context = await browser.newContext({viewport:{width:viewport.width,height:viewport.height}});
     const page = await context.newPage();
     const errors = [], requests = [];
     page.on('pageerror',error=>errors.push(error.message));
     page.on('request',request=>requests.push({url:request.url(),method:request.method()}));
-    await page.goto(base);
+    await page.goto(base());
     await page.locator('#report-form').waitFor({state:'visible'});
-    assert.equal(await page.locator('.line-button').count(),12);
+    assert.equal(await page.locator('#employee-search,input[type=search]').count(),0);
+    assert.equal(await page.locator('.line-button').count(),fixture.lines.length);
+    assert.equal(await page.locator('#employee option').count(),fixture.employees.length+1);
     assert.equal(await page.locator('#machine').isDisabled(),true);
     assert.equal(await page.locator('#part').isDisabled(),true);
-    const order = await page.locator('#report-form').evaluate(form=>[...form.querySelectorAll('#employee-search,#line-buttons,#machine,#part,#problem,#start,#end,#duration,#description,#submit-report')].map(node=>node.id));
-    assert.deepEqual(order,['employee-search','line-buttons','machine','part','problem','start','end','duration','description','submit-report']);
+    assert.match(await page.locator('.notice').textContent(),/not sent or saved/);
+    const order = await page.locator('#report-form').evaluate(form=>[...form.querySelectorAll('#employee,#line-buttons,#machine,#part,#problem,#start,#end,#duration,#description,#submit-report')].map(node=>node.id));
+    assert.deepEqual(order,['employee','line-buttons','machine','part','problem','start','end','duration','description','submit-report']);
+    for (const side of ['start','end']) {
+      assert.equal(await page.locator(`#${side}-date`).isVisible(),false);
+      assert.equal(await page.locator(`#${side}-add-date`).getAttribute('aria-expanded'),'false');
+    }
     await page.locator('#submit-report').click();
     assert.equal(await page.locator('#error-summary').isVisible(),true);
-    assert.equal(await page.locator('#confirmation').isVisible(),false);
-    await page.locator('#employee-search').fill('zzzzz');
-    assert.match(await page.locator('#employee').textContent(),/No matching/);
-    await page.locator('#employee-search').fill('alex');
-    assert.equal(await page.locator('#employee option').count(),2);
-    await page.locator('#employee').selectOption('demo-employee-01');
-    await page.getByRole('button',{name:'Line 1',exact:true}).click();
-    await page.locator('#machine').selectOption('demo-l01-m1');
-    await page.locator('#part').selectOption('DEMO-L01-M1-P1');
-    await page.locator('#machine').selectOption('demo-l01-m2');
-    assert.equal(await page.locator('#part').inputValue(),'');
-    assert.deepEqual(await page.locator('#part option').evaluateAll(nodes=>nodes.map(n=>n.value)),['','DEMO-L01-M2-P1','DEMO-L01-M2-P2']);
-    await page.getByRole('button',{name:'Line 2',exact:true}).click();
+    await page.locator('#employee').selectOption(fixture.employees[0].id);
+    const firstLine=fixture.lines[0], firstMachine=firstLine.machines[0];
+    await page.locator('.line-button').first().click();
+    await page.locator('#machine').selectOption(firstMachine.id);
+    await page.locator('#part').selectOption(firstMachine.parts[0].id);
+    if(firstLine.machines.length>1) {
+      const other=firstLine.machines[1];
+      await page.locator('#machine').selectOption(other.id);
+      assert.equal(await page.locator('#part').inputValue(),'');
+      assert.deepEqual(await page.locator('#part option').evaluateAll(nodes=>nodes.map(n=>n.value)),['',...other.parts.map(p=>p.id)]);
+    }
+    const line=fixture.lines.at(-1), machine=line.machines[0];
+    await page.locator('.line-button').last().click();
     assert.equal(await page.locator('#machine').inputValue(),'');
     assert.equal(await page.locator('#part').inputValue(),'');
     assert.equal(await page.locator('#part').isDisabled(),true);
-    assert.deepEqual(await page.locator('#machine option').evaluateAll(nodes=>nodes.map(n=>n.value)),['','demo-l02-m1','demo-l02-m2','demo-l02-m3']);
-    await page.locator('#machine').selectOption('demo-l02-m1');
-    await page.locator('#part').selectOption('DEMO-L02-M1-P1');
-    await page.locator('#problem').selectOption('mechanical');
+    assert.deepEqual(await page.locator('#machine option').evaluateAll(nodes=>nodes.map(n=>n.value)),['',...line.machines.map(m=>m.id)]);
+    await page.locator('#machine').selectOption(machine.id);
+    await page.locator('#part').selectOption(machine.parts[0].id);
+    await page.locator('#problem').selectOption(fixture.problems[0].id);
     for(const id of ['start','end']) assert.equal(await page.locator(`#${id} option`).count(),97);
     assert.ok(await page.locator('#start option').evaluateAll(nodes=>nodes.slice(1).every(n=>/:(00|15|30|45)$/.test(n.value))));
     await page.locator('#start').selectOption('08:00');
@@ -68,40 +82,75 @@ try {
     await page.locator('#description').fill('   ');
     await page.locator('#submit-report').click();
     assert.equal(await page.locator('#description').getAttribute('aria-invalid'),'true');
-    await page.locator('#description').fill('Fictional test: sample feeder stopped. Checked alignment and resumed the demo run.');
-    assert.equal(await page.locator('#error-summary').isVisible(),false);
-    await page.screenshot({path:resolve(evidence,`${viewport.name}-filled.png`),fullPage:true});
-    const layout = await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,buttons:[...document.querySelectorAll('.line-button,#submit-report')].map(el=>({text:el.textContent.trim(),width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height})),lineColumns:getComputedStyle(document.querySelector('.line-grid')).gridTemplateColumns}));
+    const description='Fictional feeder stopped. <img src=x onerror=alert(1)>';
+    await page.locator('#description').fill(description);
+    // A date on either side resolves the absent side to the same date: no implicit wrap.
+    await page.locator('#start-add-date').click();
+    assert.equal(await page.locator('#start-add-date').getAttribute('aria-expanded'),'true');
+    assert.equal(await page.locator('#start-date').getAttribute('type'),'date');
+    assert.equal(await page.locator('#start-date').evaluate(el=>el.labels.length),1);
+    await page.locator('#start-date').fill('2026-12-04');
+    assert.match(await page.locator('#duration').textContent(),/Check dates/);
+    await page.locator('#submit-report').click();
+    assert.match(await page.locator('#error-summary').textContent(),/before/);
+    assert.equal(await page.locator('#confirmation').isVisible(),false);
+    await page.locator('#end-add-date').click();
+    await page.locator('#end-date').fill('2026-12-04');
+    await page.locator('#submit-report').click();
+    assert.match(await page.locator('#error-summary').textContent(),/before/);
+    await page.locator('#end-date').fill('2026-12-05');
+    assert.match(await page.locator('#duration').textContent(),/0.0208 days/);
+    assert.doesNotMatch(await page.locator('#duration').textContent(),/min|hours/);
+    const layout=await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,
+      controls:[...document.querySelectorAll('button,input,select,textarea,summary')].filter(el=>el.getClientRects().length).map(el=>({id:el.id,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}))}));
     assert.ok(layout.documentWidth<=layout.viewport,JSON.stringify(layout));
-    assert.ok(layout.buttons.every(button=>button.width>=44 && button.height>=44));
-    await page.locator('#description').fill('Fictional test: sample feeder stopped. Checked alignment. <img src=x onerror=alert(1)>');
+    assert.ok(layout.controls.every(el=>el.width>=44 && el.height>=44),JSON.stringify(layout));
+    await page.screenshot({path:resolve(evidence,`${viewport.name}-filled.png`),fullPage:true});
     await page.locator('#submit-report').click();
     await page.locator('#confirmation').waitFor({state:'visible'});
-    const report = JSON.parse(await page.locator('#report-json').textContent());
+    const report=JSON.parse(await page.locator('#report-json').textContent());
+    assert.equal(report.mode,'local-demo'); assert.equal(report.description,description);
     assert.equal(report.downtime.durationMinutes,30);
-    assert.equal(report.downtime.crossesMidnight,true);
-    assert.equal(report.line.id,'line-02');
-    assert.equal(report.mode,'local-demo');
+    assert.equal(report.downtime.durationDays,30/1440);
+    assert.equal(report.downtime.multiDay,true);
+    assert.equal(report.downtime.startDate,'2026-12-04');
+    assert.equal(report.downtime.endDate,'2026-12-05');
+    assert.match(await page.locator('#report-summary').textContent(),/0.0208 days/);
+    assert.doesNotMatch(await page.locator('#report-summary').textContent(),/minutes|hours/);
     assert.equal(await page.locator('#report-json img').count(),0);
     await page.screenshot({path:resolve(evidence,`${viewport.name}-confirmation.png`),fullPage:true});
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
     await page.locator('#start-new').click();
-    for(const id of ['employee-search','employee','machine','part','problem','start','end','description']) assert.equal(await page.locator(`#${id}`).inputValue(),'');
+    for(const id of ['employee','machine','part','problem','start','end','start-date','end-date','description']) assert.equal(await page.locator(`#${id}`).inputValue(),'');
+    for (const side of ['start','end']) {
+      assert.equal(await page.locator(`#${side}-date`).isVisible(),false);
+      assert.equal(await page.locator(`#${side}-add-date`).getAttribute('aria-expanded'),'false');
+    }
     assert.equal(await page.locator('.line-button[aria-pressed="true"]').count(),0);
     assert.equal(await page.locator('#machine').isDisabled(),true);
     assert.equal(await page.locator('#part').isDisabled(),true);
     assert.equal(await page.locator('#report-json').textContent(),'');
     assert.match(await page.locator('#duration').textContent(),/—/);
+    // Check end-only fallback, same-day display and remove-date clearing after reset.
+    await page.locator('#start').selectOption('08:00');
+    await page.locator('#end').selectOption('09:00');
+    await page.locator('#end-add-date').click();
+    await page.locator('#end-date').fill('2026-12-04');
+    assert.match(await page.locator('#duration').textContent(),/60 min.*1.00 hours/);
+    await page.locator('#end-add-date').click();
+    assert.equal(await page.locator('#end-date').inputValue(),'');
+    assert.equal(await page.locator('#end-date').isVisible(),false);
     await page.reload();
     await page.locator('#report-form').waitFor({state:'visible'});
     assert.equal(await page.locator('#confirmation').isVisible(),false);
     assert.equal(await page.locator('#description').inputValue(),'');
     assert.deepEqual(errors,[]);
-    assert.ok(requests.every(req=>req.method==='GET' && new URL(req.url).origin===base));
-    assert.ok(requests.every(req=>['/','/css/styles.css','/js/app.js','/js/submission.js','/data/config.json'].includes(new URL(req.url).pathname)));
-    results.push({viewport,checks:'PASS: exact field order, required validation, employee search, 12 lines, cascading filters/reset, 96 quarter-hour times, same-day and midnight math, local JSON receipt, safe text rendering, start-new and reload reset, no storage, GET-only static resources, no horizontal overflow, minimum 44px touch targets, no JavaScript errors',layout,requests});
+    const allowed=['/','/css/styles.css','/js/static-app.js','/js/app.js','/js/submission.js','/data/config.json'];
+    assert.ok(requests.every(req=>req.method==='GET' && new URL(req.url).origin===base() && allowed.includes(new URL(req.url).pathname)),JSON.stringify(requests));
+    results.push({viewport,checks:'PASS: plain select, field order, cascading resets, 96 times, optional date errors/fallback/reset, dated receipt, text-only XSS rendering, no storage or submission network, no overflow, 44px controls',layout});
     await context.close();
   }
-  await writeFile(resolve(evidence,'browser-results.json'),JSON.stringify({testedAt:new Date().toISOString(),browser:await browser.version(),entryPoint:'index.html served by loopback HTTP; same entry point as README',results},null,2)+'\n');
-  console.log(`PASS: ${results.length} entry-point viewport suites. Evidence saved to evidence/browser-results.json and 8 screenshots.`);
-} finally {await browser.close();await new Promise(done=>server.close(done));}
+  await writeFile(resolve(evidence,'browser-results.json'),JSON.stringify({testedAt:new Date().toISOString(),browser:browser.version(),results},null,2)+'\n');
+  console.log(`PASS: ${results.length} static viewport suites.`);
+} finally {await browser?.close();await new Promise(done=>server.close(done));}
+function base(){ return `http://127.0.0.1:${server.address().port}`; }

@@ -13,16 +13,18 @@ if [ -d /opt/production-reporting-portal ]; then
     cp -a /opt/production-reporting-portal "$backup_dir/app"
 fi
 if [ -f /srv/portal-data/reports.sqlite3 ]; then
-    python3 server/portal.py backup --data /srv/portal-data --output "$backup_dir/reports.sqlite3"
+    python3 server/portal.py backup --config /opt/production-reporting-portal/data/config.json --data /srv/portal-data --output "$backup_dir/reports.sqlite3"
 fi
 for unit in portal.service portal-backup.service portal-backup.timer; do
     if [ -f "/etc/systemd/system/$unit" ]; then cp -p "/etc/systemd/system/$unit" "$backup_dir/"; fi
 done
+sh deploy/configure.sh "$PWD" /opt/production-reporting-portal
 systemctl stop portal.service 2>/dev/null || true
-mkdir -p /opt/production-reporting-portal
-for path in index.html css js data server; do
+# Config validation and seeding happen before stopping the running service.
+for path in index.html css js server; do
     cp -R "$path" /opt/production-reporting-portal/
 done
+cp -p data/config.example.json /opt/production-reporting-portal/data/config.example.json
 chown -R root:root /opt/production-reporting-portal
 chmod -R a+rX /opt/production-reporting-portal
 chown portal:portal /srv/portal-data

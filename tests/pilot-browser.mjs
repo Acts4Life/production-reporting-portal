@@ -1,4 +1,4 @@
-// Explicit live pilot acceptance test. Saves four clearly fictional reports.
+// Explicit pilot acceptance test. Use a disposable local pilot; saves fictional reports.
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -26,7 +26,11 @@ try {
     await page.locator('#problem').selectOption('mechanical');
     await page.locator('#start').selectOption('23:45');
     await page.locator('#end').selectOption('00:15');
-    await page.locator('#description').fill(`Fictional home acceptance test: ${viewport.name}. No workplace data.`);
+    await page.locator('#start-add-date').click();
+    await page.locator('#start-date').fill('2026-12-04');
+    await page.locator('#end-add-date').click();
+    await page.locator('#end-date').fill('2026-12-05');
+    await page.locator('#description').fill(`Fictional pilot acceptance test: ${viewport.name}. No workplace data.`);
     await page.screenshot({path:`${output}/${viewport.name}-filled.png`,fullPage:true});
     let first = true;
     const ids = [];
@@ -42,19 +46,27 @@ try {
     await page.locator('#submit-report').click();
     await page.locator('#error-summary').waitFor({state:'visible'});
     assert.equal(await page.locator('#report-form').isVisible(), true);
-    assert.match(await page.locator('#description').inputValue(), /Fictional home/);
+    assert.match(await page.locator('#description').inputValue(), /Fictional pilot/);
     await page.locator('#submit-report').click();
     await page.locator('#confirmation').waitFor({state:'visible'});
     const receipt = JSON.parse(await page.locator('#report-json').textContent());
     assert.equal(receipt.mode,'server-pilot');
     assert.equal(receipt.downtime.durationMinutes,30);
     assert.equal(receipt.downtime.crossesMidnight,true);
+    assert.equal(receipt.downtime.multiDay,true);
+    assert.equal(receipt.downtime.durationDays,30/1440);
+    assert.equal(receipt.downtime.startDate,'2026-12-04');
+    assert.equal(receipt.downtime.endDate,'2026-12-05');
     assert.equal(ids.length,2);
     assert.equal(ids[0],ids[1]);
     assert.match(await page.locator('#confirmation-title').textContent(), /saved/);
     await page.screenshot({path:`${output}/${viewport.name}-saved.png`,fullPage:true});
     await page.locator('#start-new').click();
     assert.equal(await page.locator('#description').inputValue(),'');
+    assert.equal(await page.locator('#start-date').inputValue(),'');
+    assert.equal(await page.locator('#end-date').inputValue(),'');
+    assert.equal(await page.locator('#start-date').isVisible(),false);
+    assert.equal(await page.locator('#end-date').isVisible(),false);
     await page.reload();
     await page.locator('#report-form').waitFor({state:'visible'});
     assert.equal(await page.locator('#description').inputValue(),'');

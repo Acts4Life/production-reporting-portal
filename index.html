@@ -8,28 +8,32 @@
   <title>Production Reporting Portal</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/styles.css">
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/static-app.js"></script>
 </head>
 <body>
   <header class="site-header"><div class="header-inner"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">P</span><span>Production Reporting Portal<small>WORKSPACE / EMPLOYEE REPORTING</small></span></a><span class="demo-badge"><span></span>Demo workspace</span></div></header>
   <main>
-    <div class="page-heading"><div><p class="eyebrow">PRODUCTION / DOWNTIME</p><h1>A clearer picture of every stop.</h1><p>Capture what happened. Help the next shift move forward.</p></div><span class="version">v0.1</span></div>
-    <div class="notice"><span class="notice-icon" aria-hidden="true">i</span><p><strong>A safe space to try it out.</strong> All names and equipment are fictional. Reports stay in this page and are cleared when you reload. Use demo information only.</p></div>
+    <div class="page-heading"><div><p class="eyebrow">PRODUCTION / DOWNTIME</p><h1>A clearer picture of every stop.</h1><p>Capture what happened. Help the next shift move forward.</p></div><span class="version">v0.3.0</span></div>
+    <div class="notice"><span class="notice-icon" aria-hidden="true">i</span><p><strong>A safe space to try it out.</strong> All names and equipment are fictional. Static reports are not sent or saved. They stay in this page until you start again or reload. Use demo information only.</p></div>
     <p id="load-status" role="status">Loading demo configuration…</p>
     <form id="report-form" hidden novalidate>
-      <div class="form-heading"><h2>New downtime report</h2><span>All fields are required</span></div>
+      <div class="form-heading"><h2>New downtime report</h2><span>Dates are optional; other fields required</span></div>
       <div id="error-summary" class="error-summary" role="alert" tabindex="-1" hidden></div>
       <section class="card" aria-labelledby="where-title">
         <div class="section-heading"><span class="section-number">01</span><div><h3 id="where-title">Who &amp; where</h3><p>Start with your name and the equipment involved.</p></div></div>
-        <div class="field employee-field"><label for="employee-search">Employee</label><input id="employee-search" type="search" placeholder="Search fictional employees…" autocomplete="off" aria-controls="employee" aria-describedby="employee-help"><small id="employee-help">Search, then select your name from the list.</small><select id="employee" name="employee" required aria-label="Employee selection"><option value="">Select an employee</option></select></div>
+        <div class="field employee-field"><label for="employee">Employee</label><select id="employee" name="employee" required><option value="">Select an employee</option></select></div>
         <fieldset class="field line-field"><legend>Production line</legend><div id="line-buttons" class="line-grid" role="group" aria-label="Production line"></div><p id="line-error" class="field-error" hidden>Select a production line.</p></fieldset>
         <div class="two-columns"><div class="field"><label for="machine">Machine</label><select id="machine" name="machine" required disabled><option value="">Select a line first</option></select></div><div class="field"><label for="part">Part number</label><select id="part" name="part" required disabled><option value="">Select a machine first</option></select></div></div>
       </section>
       <section class="card" aria-labelledby="stop-title">
         <div class="section-heading"><span class="section-number">02</span><div><h3 id="stop-title">The stop</h3><p>Tell us what went wrong and when.</p></div></div>
         <div class="field"><label for="problem">Problem category</label><select id="problem" name="problem" required><option value="">Select a problem category</option></select></div>
-        <div class="time-columns"><div class="field"><label for="start">Downtime start</label><select id="start" name="start" required><option value="">Select start time</option></select></div><div class="field"><label for="end">Downtime end</label><select id="end" name="end" required><option value="">Select end time</option></select></div><div class="duration"><span>TOTAL DOWNTIME</span><output id="duration" aria-live="polite">— <small>minutes / hours</small></output></div></div>
-        <p id="time-hint" class="helper">Times use a 24-hour clock, in 15-minute steps. An earlier end time means the next day. Equal times mean zero downtime.</p>
+        <div class="time-columns">
+          <div class="field"><label for="start">Downtime start</label><div class="time-picker"><select id="start" name="start" required aria-describedby="time-hint"><option value="">Select start time</option></select><button id="start-add-date" class="date-toggle" type="button" aria-expanded="false" aria-controls="start-date-field" aria-label="Add start date">+ Add date</button></div><div id="start-date-field" class="date-field" hidden><label for="start-date">Start date (optional)</label><input id="start-date" name="start-date" type="date" min="0001-01-01" max="9999-12-31" aria-describedby="time-hint"></div></div>
+          <div class="field"><label for="end">Downtime end</label><div class="time-picker"><select id="end" name="end" required aria-describedby="time-hint"><option value="">Select end time</option></select><button id="end-add-date" class="date-toggle" type="button" aria-expanded="false" aria-controls="end-date-field" aria-label="Add end date">+ Add date</button></div><div id="end-date-field" class="date-field" hidden><label for="end-date">End date (optional)</label><input id="end-date" name="end-date" type="date" min="0001-01-01" max="9999-12-31" aria-describedby="time-hint"></div></div>
+          <div class="duration"><span>TOTAL DOWNTIME</span><output id="duration" aria-live="polite">— <small>minutes / hours</small></output></div>
+        </div>
+        <p id="time-hint" class="helper">Times use a 24-hour clock in 15-minute steps. Without dates, an earlier end wraps to the next day and equal times mean zero. Add either date to use calendar dates: an omitted date uses the other date, and the end cannot be before the start. Different dates show days. Calendar time ignores timezone and daylight-saving changes.</p>
       </section>
       <section class="card" aria-labelledby="details-title">
         <div class="section-heading"><span class="section-number">03</span><div><h3 id="details-title">The details</h3><p>A little context makes a better handoff.</p></div></div>
