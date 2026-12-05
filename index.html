@@ -11,39 +11,54 @@
   <script type="module" src="js/static-app.js"></script>
 </head>
 <body>
-  <header class="site-header"><div class="header-inner"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">P</span><span>Production Reporting Portal<small>WORKSPACE / EMPLOYEE REPORTING</small></span></a><span class="demo-badge"><span></span>Demo workspace</span></div></header>
+  <header class="site-header"><div class="header-inner">
+    <div class="portal-brand"><h1 data-i18n="portalTitle">Production Reporting Portal</h1><nav id="portal-nav" class="portal-nav" aria-label="Portal pages" hidden><a href="/" data-page="report" data-i18n="navReport">Report</a><a href="/leadership" data-page="leadership" data-i18n="navLeadership">Leadership</a></nav></div>
+    <nav class="language-tabs" aria-label="Interface language" data-i18n-aria="interfaceLanguage">
+      <button type="button" data-locale="en" lang="en" aria-pressed="true"><svg class="flag" data-country="us" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><rect width="24" height="16" fill="white"/><rect y="0.000" width="24" height="1.231" fill="#b22234"/><rect y="2.462" width="24" height="1.231" fill="#b22234"/><rect y="4.923" width="24" height="1.231" fill="#b22234"/><rect y="7.385" width="24" height="1.231" fill="#b22234"/><rect y="9.846" width="24" height="1.231" fill="#b22234"/><rect y="12.308" width="24" height="1.231" fill="#b22234"/><rect y="14.769" width="24" height="1.231" fill="#b22234"/><rect width="10" height="8.6" fill="#3c3b6e"/><circle cx="2" cy="1.8" r=".38" fill="white"/><circle cx="5" cy="1.8" r=".38" fill="white"/><circle cx="8" cy="1.8" r=".38" fill="white"/><circle cx="2" cy="4.2" r=".38" fill="white"/><circle cx="5" cy="4.2" r=".38" fill="white"/><circle cx="8" cy="4.2" r=".38" fill="white"/><circle cx="2" cy="6.6" r=".38" fill="white"/><circle cx="5" cy="6.6" r=".38" fill="white"/><circle cx="8" cy="6.6" r=".38" fill="white"/></svg><span>English</span></button>
+      <button type="button" data-locale="it" lang="en" aria-pressed="false"><svg class="flag" data-country="it" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><rect width="24" height="16" fill="white"/><rect width="8" height="16" fill="#009246"/><rect x="16" width="8" height="16" fill="#ce2b37"/></svg><span>Italian</span></button>
+      <button type="button" data-locale="es" lang="en" aria-pressed="false"><svg class="flag" data-country="es" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><rect width="24" height="16" fill="#aa151b"/><rect y="4" width="24" height="8" fill="#f1bf00"/><path d="M7 6h3v4H7z" fill="#aa151b"/><path d="M7 6h3v1H7zM8 5h1v1H8z" fill="#c8a000"/></svg><span>Spanish</span></button>
+    </nav>
+  </div></header>
   <main>
-    <div class="page-heading"><div><p class="eyebrow">PRODUCTION / DOWNTIME</p><h1>A clearer picture of every stop.</h1><p>Capture what happened. Help the next shift move forward.</p></div><span class="version">v0.3.0</span></div>
-    <div class="notice"><span class="notice-icon" aria-hidden="true">i</span><p><strong>A safe space to try it out.</strong> All names and equipment are fictional. Static reports are not sent or saved. They stay in this page until you start again or reload. Use demo information only.</p></div>
-    <p id="load-status" role="status">Loading demo configuration…</p>
+    <p class="notice" data-i18n="noticeBody">Fictional data. Reports are not sent or saved.</p>
+    <p id="load-status" role="status" data-i18n="loading">Loading…</p>
     <form id="report-form" hidden novalidate>
-      <div class="form-heading"><h2>New downtime report</h2><span>Dates are optional; other fields required</span></div>
       <div id="error-summary" class="error-summary" role="alert" tabindex="-1" hidden></div>
-      <section class="card" aria-labelledby="where-title">
-        <div class="section-heading"><span class="section-number">01</span><div><h3 id="where-title">Who &amp; where</h3><p>Start with your name and the equipment involved.</p></div></div>
-        <div class="field employee-field"><label for="employee">Employee</label><select id="employee" name="employee" required><option value="">Select an employee</option></select></div>
-        <fieldset class="field line-field"><legend>Production line</legend><div id="line-buttons" class="line-grid" role="group" aria-label="Production line"></div><p id="line-error" class="field-error" hidden>Select a production line.</p></fieldset>
-        <div class="two-columns"><div class="field"><label for="machine">Machine</label><select id="machine" name="machine" required disabled><option value="">Select a line first</option></select></div><div class="field"><label for="part">Part number</label><select id="part" name="part" required disabled><option value="">Select a machine first</option></select></div></div>
-      </section>
-      <section class="card" aria-labelledby="stop-title">
-        <div class="section-heading"><span class="section-number">02</span><div><h3 id="stop-title">The stop</h3><p>Tell us what went wrong and when.</p></div></div>
-        <div class="field"><label for="problem">Problem category</label><select id="problem" name="problem" required><option value="">Select a problem category</option></select></div>
-        <div class="time-columns">
-          <div class="field"><label for="start">Downtime start</label><div class="time-picker"><select id="start" name="start" required aria-describedby="time-hint"><option value="">Select start time</option></select><button id="start-add-date" class="date-toggle" type="button" aria-expanded="false" aria-controls="start-date-field" aria-label="Add start date">+ Add date</button></div><div id="start-date-field" class="date-field" hidden><label for="start-date">Start date (optional)</label><input id="start-date" name="start-date" type="date" min="0001-01-01" max="9999-12-31" aria-describedby="time-hint"></div></div>
-          <div class="field"><label for="end">Downtime end</label><div class="time-picker"><select id="end" name="end" required aria-describedby="time-hint"><option value="">Select end time</option></select><button id="end-add-date" class="date-toggle" type="button" aria-expanded="false" aria-controls="end-date-field" aria-label="Add end date">+ Add date</button></div><div id="end-date-field" class="date-field" hidden><label for="end-date">End date (optional)</label><input id="end-date" name="end-date" type="date" min="0001-01-01" max="9999-12-31" aria-describedby="time-hint"></div></div>
-          <div class="duration"><span>TOTAL DOWNTIME</span><output id="duration" aria-live="polite">— <small>minutes / hours</small></output></div>
+      <section class="card" aria-label="Equipment" data-i18n-aria="equipment">
+        <div class="field"><label for="employee" data-i18n="employee">Employee</label><select id="employee" name="employee" lang="en" required><option value="">Select an employee</option></select></div>
+        <fieldset class="field"><legend data-i18n="productionLine">Production line</legend><div id="line-buttons" class="line-grid" role="group" aria-label="Production line" data-i18n-aria="productionLine"></div><p id="line-error" class="field-error" data-i18n="lineRequired" hidden>Select a production line.</p></fieldset>
+        <div class="two-columns">
+          <div class="field"><label for="machine" data-i18n="machine">Machine</label><select id="machine" name="machine" lang="en" required disabled><option value="">Select a line first</option></select></div>
+          <div class="field"><label for="part" data-i18n="part">Part</label><select id="part" name="part" lang="en" required disabled><option value="">Select a machine first</option></select></div>
         </div>
-        <p id="time-hint" class="helper">Times use a 24-hour clock in 15-minute steps. Without dates, an earlier end wraps to the next day and equal times mean zero. Add either date to use calendar dates: an omitted date uses the other date, and the end cannot be before the start. Different dates show days. Calendar time ignores timezone and daylight-saving changes.</p>
       </section>
-      <section class="card" aria-labelledby="details-title">
-        <div class="section-heading"><span class="section-number">03</span><div><h3 id="details-title">The details</h3><p>A little context makes a better handoff.</p></div></div>
-        <div class="field"><label for="description">What happened and what was done?</label><textarea id="description" name="description" rows="3" maxlength="2000" required placeholder="For example: Demo feeder stopped. Cleared the sample material and checked alignment."></textarea><small>Use fictional details only. Maximum 2,000 characters.</small></div>
+      <section class="card" aria-label="Downtime" data-i18n-aria="downtime">
+        <div class="field"><label for="problem" data-i18n="problem">Problem category</label><select id="problem" name="problem" lang="en" required><option value="">Select a problem category</option></select></div>
+        <div class="time-columns">
+          <div class="field">
+            <label for="start" data-i18n="start">Start</label>
+            <div class="time-picker"><select id="start" name="start" lang="en" required><option value="">Select start time</option></select><button id="start-add-date" class="date-toggle" type="button" aria-expanded="false" aria-controls="start-date-field" aria-label="Add start date">+ Add date</button></div>
+            <div id="start-date-field" class="date-field" hidden><label for="start-date" data-i18n="startDate">Start date (optional)</label><input id="start-date" name="start-date" lang="en" type="date" min="0001-01-01" max="9999-12-31"></div>
+          </div>
+          <div class="field">
+            <label for="end" data-i18n="end">End</label>
+            <div class="time-picker"><select id="end" name="end" lang="en" required><option value="">Select end time</option></select><button id="end-add-date" class="date-toggle" type="button" aria-expanded="false" aria-controls="end-date-field" aria-label="Add end date">+ Add date</button></div>
+            <div id="end-date-field" class="date-field" hidden><label for="end-date" data-i18n="endDate">End date (optional)</label><input id="end-date" name="end-date" lang="en" type="date" min="0001-01-01" max="9999-12-31"></div>
+          </div>
+          <div class="duration"><span data-i18n="totalDowntime">Total downtime</span><output id="duration" aria-live="polite">—</output></div>
+        </div>
       </section>
-      <div class="submit-row"><p><span aria-hidden="true">◇</span> Local demo only. Nothing is sent to a server.</p><button type="submit" id="submit-report" class="primary">Submit Report <span aria-hidden="true">↗</span></button></div>
+      <section class="card" aria-label="Description" data-i18n-aria="description">
+        <div class="field"><label for="description" data-i18n="description">Description</label><textarea id="description" name="description" lang="en" rows="3" maxlength="2000" required></textarea></div>
+      </section>
+      <div class="submit-row"><button type="submit" id="submit-report" class="primary" data-i18n="submit">Submit Report</button></div>
     </form>
-    <section id="confirmation" class="card confirmation" aria-labelledby="confirmation-title" tabindex="-1" hidden><div class="success-icon" aria-hidden="true">✓</div><p class="eyebrow">REPORT COMPLETE</p><h2 id="confirmation-title">Thanks. Your demo report is ready.</h2><p>Simulated successfully in this page. Nothing was sent or saved permanently.</p><dl id="report-summary"></dl><details><summary>View report JSON</summary><pre id="report-json"></pre></details><button id="start-new" type="button" class="primary">Start new report</button></section>
-    <noscript><p class="error-summary">JavaScript is required to use this local demo.</p></noscript>
-    <footer><span>Production Reporting Portal</span><span>Fictional data. Real clarity.</span></footer>
+    <section id="confirmation" class="card confirmation" aria-labelledby="confirmation-title" tabindex="-1" hidden>
+      <h2 id="confirmation-title" data-i18n="confirmationTitle">Report ready.</h2>
+      <dl id="report-summary"></dl><details><summary data-i18n="viewJson">View report JSON</summary><pre id="report-json" lang="en"></pre></details>
+      <button id="start-new" type="button" class="primary" data-i18n="startNew">Start new report</button>
+    </section>
+    <noscript><p class="error-summary">JavaScript is required.</p></noscript>
   </main>
 </body>
 </html>

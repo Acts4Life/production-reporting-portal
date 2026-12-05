@@ -1,4 +1,5 @@
 import { calculateDowntime, buildReport, submitReport, validateConfig } from './submission.js';
+import { translate, errorKey } from './i18n.js';
 
 const byId = id => document.getElementById(id);
 const form = byId('report-form');
@@ -15,6 +16,45 @@ let selectedLine = '';
 let submitting = false;
 let pendingReport;
 let sendReport = submitReport;
+let locale = 'en';
+let pilotMode = false;
+let activeErrorKey;
+let lastReport;
+const t = (key, values) => translate(locale, key, values);
+const pilotKeys = { demoBadge: 'pilotBadge', noticeLead: 'pilotNoticeLead', noticeBody: 'pilotNoticeBody', submitNotice: 'pilotSubmitNotice', confirmationTitle: 'pilotConfirmationTitle', confirmationBody: 'pilotConfirmationBody' };
+
+function renderDateButtons() {
+  for (const side of ['start', 'end']) {
+    const expanded = !byId(`${side}-date-field`).hidden;
+    const action = expanded ? 'remove' : 'add';
+    const toggle = byId(`${side}-add-date`);
+    toggle.textContent = t(`${action}Date`);
+    toggle.setAttribute('aria-label', t(`${action}${side === 'start' ? 'Start' : 'End'}Date`));
+    toggle.setAttribute('aria-expanded', String(expanded));
+  }
+}
+
+function renderLanguage() {
+  document.documentElement.lang = locale;
+  document.title = t('portalTitle');
+  for (const element of document.querySelectorAll('[data-i18n]')) {
+    const key = element.dataset.i18n;
+    element.textContent = t(pilotMode && pilotKeys[key] ? pilotKeys[key] : key);
+  }
+  for (const element of document.querySelectorAll('[data-i18n-aria]')) element.setAttribute('aria-label', t(element.dataset.i18nAria));
+  for (const button of document.querySelectorAll('[data-locale]')) button.setAttribute('aria-pressed', String(button.dataset.locale === locale));
+  renderDateButtons();
+  showDuration();
+  if (activeErrorKey) errorSummary.textContent = t(activeErrorKey);
+  if (lastReport) renderSummary(lastReport);
+}
+
+function showError(key) {
+  activeErrorKey = key;
+  errorSummary.textContent = t(key);
+  errorSummary.hidden = false;
+  errorSummary.focus();
+}
 
 function options(select, items, placeholder, selected = '') {
   select.replaceChildren(new Option(placeholder, ''), ...items.map(item => new Option(item.name, item.id)));
@@ -36,15 +76,15 @@ function showDuration() {
   const detail = document.createElement('small');
   if (!start.value || !end.value) {
     byId('duration').append('— ');
-    detail.textContent = 'minutes / hours';
+    detail.textContent = '';
   } else {
     try {
       const result = currentDuration();
-      byId('duration').append(result.multiDay ? `${result.durationDays.toFixed(4)} days` : `${result.durationMinutes} min`);
-      detail.textContent = result.multiDay ? 'Across calendar dates' : `${result.durationHours.toFixed(2)} hours${result.crossesMidnight ? ' · next day' : ''}`;
+      byId('duration').append(result.multiDay ? t('daysText', { days: result.durationDays.toFixed(4) }) : t('minutesText', { minutes: result.durationMinutes }));
+      detail.textContent = result.multiDay ? '' : `${t('hoursText', { hours: result.durationHours.toFixed(2) })}${result.crossesMidnight ? ` · ${t('nextDay')}` : ''}`;
     } catch (error) {
-      byId('duration').append('Check dates');
-      detail.textContent = error.message;
+      byId('duration').append(t('checkDates'));
+      detail.textContent = t(errorKey(error));
     }
   }
   byId('duration').append(detail);
@@ -52,11 +92,12 @@ function showDuration() {
 function currentDuration() {
   for (const side of ['start', 'end']) {
     const input = byId(`${side}-date`);
-    if (input.validity.badInput || !input.checkValidity()) throw new Error('Enter a valid date from 0001-01-01 to 9999-12-31, or clear it.');
+    if (input.validity.badInput || !input.checkValidity()) throw new Error(translate('en', 'dateInputError'));
   }
   return calculateDowntime(start.value, end.value, byId('start-date').value, byId('end-date').value);
 }
 function clearErrors() {
+  activeErrorKey = undefined;
   errorSummary.hidden = true;
   errorSummary.textContent = '';
   byId('line-error').hidden = true;
@@ -75,13 +116,12 @@ function refreshErrors() {
 function resetReport() {
   form.reset();
   pendingReport = undefined;
+  lastReport = undefined;
   for (const side of ['start', 'end']) {
     byId(`${side}-date`).value = '';
     byId(`${side}-date-field`).hidden = true;
-    byId(`${side}-add-date`).setAttribute('aria-expanded', 'false');
-    byId(`${side}-add-date`).textContent = '+ Add date';
-    byId(`${side}-add-date`).setAttribute('aria-label', `Add ${side} date`);
   }
+  renderDateButtons();
   options(employee, config.employees, 'Select an employee');
   selectLine('');
   clearErrors();
@@ -92,11 +132,20 @@ function resetReport() {
   form.hidden = false;
   employee.focus();
 }
-function summaryRow(label, value) {
+function summaryRow(label, value, english = false) {
   const term = document.createElement('dt'), definition = document.createElement('dd');
   term.textContent = label;
   definition.textContent = value;
+  definition.lang = english ? 'en' : locale;
   byId('report-summary').append(term, definition);
+}
+function renderSummary(report) {
+  byId('report-summary').replaceChildren();
+  if (report.ticketNumber) summaryRow(t('ticket'), report.ticketNumber, true);
+  summaryRow(t('employee'), report.employee.name, true);
+  summaryRow(t('equipment'), `${report.line.name} / ${report.machine.name}`, true);
+  const downtime = report.downtime;
+  summaryRow(t('downtime'), downtime.multiDay ? t('daysText', { days: downtime.durationDays.toFixed(4) }) : t('durationSummary', { minutes: downtime.durationMinutes, hours: downtime.durationHours.toFixed(2), overnight: downtime.crossesMidnight ? ` · ${t('nextDay')}` : '' }));
 }
 async function handleSubmit(event) {
   event.preventDefault();
@@ -106,9 +155,7 @@ async function handleSubmit(event) {
   for (const field of invalid) field.setAttribute('aria-invalid', 'true');
   if (!selectedLine || invalid.length) {
     byId('line-error').hidden = Boolean(selectedLine);
-    errorSummary.textContent = 'Please complete all required fields. Select an employee, a line, its machine and part, a problem, both times, and a description.';
-    errorSummary.hidden = false;
-    errorSummary.focus();
+    showError('requiredFields');
     return;
   }
   submitting = true;
@@ -119,20 +166,15 @@ async function handleSubmit(event) {
     pendingReport = report;
     const receipt = await sendReport(report);
     const result = receipt.report;
-    byId('report-summary').replaceChildren();
-    summaryRow('Employee', result.employee.name);
-    summaryRow('Equipment', `${result.line.name} / ${result.machine.name}`);
-    const downtime = result.downtime;
-    summaryRow('Downtime', downtime.multiDay ? `${downtime.durationDays.toFixed(4)} days` : `${downtime.durationMinutes} minutes / ${downtime.durationHours.toFixed(2)} hours${downtime.crossesMidnight ? ' · next day' : ''}`);
+    lastReport = result;
+    renderSummary(result);
     byId('report-json').textContent = JSON.stringify(result, null, 2);
     pendingReport = undefined;
     form.hidden = true;
     byId('confirmation').hidden = false;
     byId('confirmation').focus();
   } catch (error) {
-    errorSummary.textContent = error.message || 'The demo could not complete. Please try again.';
-    errorSummary.hidden = false;
-    errorSummary.focus();
+    showError(errorKey(error));
   } finally {
     submitting = false;
     byId('submit-report').disabled = false;
@@ -141,18 +183,13 @@ async function handleSubmit(event) {
 
 export async function init(transport = submitReport, pilot = false) {
   sendReport = transport;
+  pilotMode = pilot;
+  if (byId('portal-nav')) byId('portal-nav').hidden = !pilot;
+  renderLanguage();
   try {
     const response = await fetch('./data/config.json', { cache: 'no-store' });
     if (!response.ok) throw new Error('Configuration unavailable');
     config = validateConfig(await response.json());
-    if (pilot) {
-      document.querySelector('.demo-badge').textContent = 'Pilot workspace';
-      document.querySelector('.version').textContent = 'v0.3.0 pilot';
-      document.querySelector('.notice p').textContent = 'Pilot reports are saved on the central server. All names and equipment are fictional. Use test information only.';
-      document.querySelector('.submit-row p').textContent = 'Your report will be saved on the pilot server.';
-      byId('confirmation-title').textContent = 'Thanks. Your report has been saved.';
-      byId('confirmation-title').nextElementSibling.textContent = 'Saved on the pilot server. Starting a new report will not delete this one.';
-    }
     options(employee, config.employees, 'Select an employee');
     options(problem, config.problems, 'Select a problem category');
     for (const line of config.lines) {
@@ -161,6 +198,7 @@ export async function init(transport = submitReport, pilot = false) {
       button.className = 'line-button';
       button.dataset.line = line.id;
       button.textContent = line.name;
+      button.lang = 'en';
       button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', () => selectLine(line.id));
       byId('line-buttons').append(button);
@@ -175,9 +213,7 @@ export async function init(transport = submitReport, pilot = false) {
       toggle.addEventListener('click', () => {
         const reveal = field.hidden;
         field.hidden = !reveal;
-        toggle.setAttribute('aria-expanded', String(reveal));
-        toggle.textContent = reveal ? 'Remove date' : '+ Add date';
-        toggle.setAttribute('aria-label', `${reveal ? 'Remove' : 'Add'} ${side} date`);
+        renderDateButtons();
         if (reveal) input.focus();
         else input.value = '';
         pendingReport = undefined;
@@ -204,7 +240,15 @@ export async function init(transport = submitReport, pilot = false) {
     byId('load-status').hidden = true;
     form.hidden = false;
   } catch {
-    byId('load-status').textContent = 'The demo configuration could not load. Copy data/config.example.json to data/config.json, validate it, and serve this folder over HTTP using the README instructions, then reload.';
+    byId('load-status').dataset.i18n = 'configError';
+    byId('load-status').textContent = t('configError');
     byId('load-status').setAttribute('role', 'alert');
   }
+}
+
+for (const button of document.querySelectorAll('[data-locale]')) {
+  button.addEventListener('click', () => {
+    locale = button.dataset.locale;
+    renderLanguage();
+  });
 }

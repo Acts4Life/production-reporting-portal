@@ -17,14 +17,20 @@ import uuid
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from configuration import validate_config
+from reporting import dashboard
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 
 ROOT = Path(__file__).resolve().parents[1]
+APP_VERSION = '0.5.1-demo'
 ASSETS = {'/': ('index.html', 'text/html; charset=utf-8'),
           '/index.html': ('index.html', 'text/html; charset=utf-8'),
           '/css/styles.css': ('css/styles.css', 'text/css'),
           '/js/app.js': ('js/app.js', 'text/javascript'),
+          '/js/i18n.js': ('js/i18n.js', 'text/javascript'),
+          '/leadership': ('leadership.html', 'text/html; charset=utf-8'),
+          '/js/dashboard.js': ('js/dashboard.js', 'text/javascript'),
+          '/css/dashboard.css': ('css/dashboard.css', 'text/css'),
           '/js/submission.js': ('js/submission.js', 'text/javascript'),
           '/js/static-app.js': ('js/static-app.js', 'text/javascript'),
           '/js/pilot-app.js': ('js/pilot-app.js', 'text/javascript'),
@@ -45,6 +51,8 @@ class Store:
         with self.connect() as db:
             db.execute('PRAGMA journal_mode=WAL')
             db.execute('CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, created TEXT NOT NULL, payload TEXT NOT NULL)')
+            db.execute('CREATE TABLE IF NOT EXISTS ticket_numbers (number INTEGER PRIMARY KEY AUTOINCREMENT, report_id TEXT NOT NULL UNIQUE)')
+            db.execute('INSERT INTO ticket_numbers (report_id) SELECT id FROM reports WHERE NOT EXISTS (SELECT 1 FROM ticket_numbers WHERE report_id=reports.id) ORDER BY created,id')
 
     @contextmanager
     def connect(self):
@@ -124,9 +132,17 @@ class Store:
                     raise FileExistsError('This report ID has already been saved with different contents.')
                 return saved
             report['createdAt'] = now()
+            report['incidentDate'] = report['downtime'].get('startDate') or report['downtime'].get('endDate') or dt.date.today().isoformat()
+            number = db.execute('INSERT INTO ticket_numbers (report_id) VALUES (?)', (report['reportId'],)).lastrowid
+            report['ticketNumber'] = f'PR-{number:06d}'
             db.execute('INSERT INTO reports VALUES (?, ?, ?)',
                        (report['reportId'], report['createdAt'], json.dumps(report, ensure_ascii=False)))
         return report
+
+    def dashboard(self, query):
+        with self.connect() as db:
+            rows = db.execute('SELECT t.number,r.payload FROM reports r JOIN ticket_numbers t ON t.report_id=r.id').fetchall()
+        return dashboard(rows, self.config, query)
 
     def backup(self, destination):
         target = Path(destination)
@@ -158,10 +174,21 @@ def make_server(store, host='127.0.0.1', port=8080):
 
         def do_GET(self):
             path = urlsplit(self.path).path
-            if path == '/api/health':
+            if path == '/supervisor':
+                self.send_response(302)
+                self.send_header('Location', '/leadership')
+                self.send_header('Content-Length', '0')
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+            elif path == '/api/health':
                 usage = shutil.disk_usage(store.data)
                 self.send(200, {'status': 'ok' if usage.used / usage.total < .8 else 'storage-warning',
-                                'mode': 'server-pilot', 'dataFreeBytes': usage.free})
+                                'mode': 'server-pilot', 'version': APP_VERSION, 'dataFreeBytes': usage.free})
+            elif path == '/api/dashboard':
+                try:
+                    self.send(200, store.dashboard(parse_qs(urlsplit(self.path).query, keep_blank_values=True)))
+                except (ValueError, OverflowError):
+                    self.send(400, {'error': 'Choose valid dates, configured filters and a period no longer than 367 days.'})
             elif path == '/data/config.json':
                 self.send(200, {**store.config, 'submissionMode': 'server-pilot'})
             elif path in ASSETS:

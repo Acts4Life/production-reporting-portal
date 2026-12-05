@@ -15,8 +15,15 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base);
     await page.locator('#report-form').waitFor({state:'visible'});
-    assert.match(await page.locator('.demo-badge').textContent(), /Pilot workspace/);
+    assert.equal(await page.locator('#portal-nav').isVisible(), true);
+    assert.equal(await page.locator('#portal-nav a[href="/leadership"]').count(), 1);
+    assert.equal(await page.locator('#portal-nav a[href="/supervisor"]').count(), 0);
     assert.match(await page.locator('.notice').textContent(), /saved on the central server/);
+    await page.locator('[data-locale=it]').click();
+    assert.match(await page.locator('.notice').textContent(), /salvate sul server centrale/);
+    await page.locator('[data-locale=es]').click();
+    assert.match(await page.locator('.notice').textContent(), /guardan en el servidor central/);
+    await page.locator('[data-locale=en]').click();
     await page.locator('#submit-report').click();
     assert.equal(await page.locator('#error-summary').isVisible(),true);
     await page.locator('#employee').selectOption('demo-employee-01');

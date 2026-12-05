@@ -37,6 +37,9 @@ try {
     page.on('request',request=>requests.push({url:request.url(),method:request.method()}));
     await page.goto(base());
     await page.locator('#report-form').waitFor({state:'visible'});
+    assert.equal(await page.locator('[data-locale]').count(),3);
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    assert.equal(await page.locator('[data-locale=en]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#employee-search,input[type=search]').count(),0);
     assert.equal(await page.locator('.line-button').count(),fixture.lines.length);
     assert.equal(await page.locator('#employee option').count(),fixture.employees.length+1);
@@ -94,6 +97,30 @@ try {
     await page.locator('#submit-report').click();
     assert.match(await page.locator('#error-summary').textContent(),/before/);
     assert.equal(await page.locator('#confirmation').isVisible(),false);
+    const dataBeforeLanguage = await page.locator('#report-form').evaluate(form=>({
+      inputs:[...form.querySelectorAll('input,select,textarea')].map(el=>[el.id,el.value]),
+      options:[...form.querySelectorAll('option')].map(el=>[el.value,el.textContent]),
+      lines:[...form.querySelectorAll('.line-button')].map(el=>[el.dataset.line,el.textContent,el.getAttribute('aria-pressed')])
+    }));
+    for (const language of [
+      {code:'it',employee:'Dipendente',submit:'Invia segnalazione',error:/precedere/,duration:'Controlla le date'},
+      {code:'es',employee:'Empleado',submit:'Enviar informe',error:/anteriores/,duration:'Revisa las fechas'},
+      {code:'en',employee:'Employee',submit:'Submit Report',error:/before/,duration:'Check dates'}
+    ]) {
+      await page.locator(`[data-locale=${language.code}]`).click();
+      assert.equal(await page.locator('html').getAttribute('lang'),language.code);
+      assert.equal(await page.locator('label[for=employee]').textContent(),language.employee);
+      assert.equal(await page.locator('#submit-report').textContent(),language.submit);
+      assert.match(await page.locator('#error-summary').textContent(),language.error);
+      assert.match(await page.locator('#duration').textContent(),new RegExp(language.duration));
+      assert.equal(await page.locator('[data-locale][aria-pressed=true]').count(),1);
+      assert.deepEqual(await page.locator('#report-form').evaluate(form=>({
+        inputs:[...form.querySelectorAll('input,select,textarea')].map(el=>[el.id,el.value]),
+        options:[...form.querySelectorAll('option')].map(el=>[el.value,el.textContent]),
+        lines:[...form.querySelectorAll('.line-button')].map(el=>[el.dataset.line,el.textContent,el.getAttribute('aria-pressed')])
+      })),dataBeforeLanguage);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`${language.code} overflow`);
+    }
     await page.locator('#end-add-date').click();
     await page.locator('#end-date').fill('2026-12-04');
     await page.locator('#submit-report').click();
@@ -106,21 +133,39 @@ try {
     assert.ok(layout.documentWidth<=layout.viewport,JSON.stringify(layout));
     assert.ok(layout.controls.every(el=>el.width>=44 && el.height>=44),JSON.stringify(layout));
     await page.screenshot({path:resolve(evidence,`${viewport.name}-filled.png`),fullPage:true});
+    await page.locator('[data-locale=es]').click();
     await page.locator('#submit-report').click();
     await page.locator('#confirmation').waitFor({state:'visible'});
     const report=JSON.parse(await page.locator('#report-json').textContent());
     assert.equal(report.mode,'local-demo'); assert.equal(report.description,description);
+    assert.deepEqual(report.employee,fixture.employees[0]);
+    assert.deepEqual(report.line,{id:line.id,name:line.name});
+    assert.deepEqual(report.machine,{id:machine.id,name:machine.name});
+    assert.deepEqual(report.part,machine.parts[0]);
+    assert.deepEqual(report.problem,fixture.problems[0]);
     assert.equal(report.downtime.durationMinutes,30);
     assert.equal(report.downtime.durationDays,30/1440);
     assert.equal(report.downtime.multiDay,true);
     assert.equal(report.downtime.startDate,'2026-12-04');
     assert.equal(report.downtime.endDate,'2026-12-05');
+    assert.match(await page.locator('#report-summary').textContent(),/0.0208 días/);
+    await page.locator('[data-locale=en]').click();
     assert.match(await page.locator('#report-summary').textContent(),/0.0208 days/);
     assert.doesNotMatch(await page.locator('#report-summary').textContent(),/minutes|hours/);
     assert.equal(await page.locator('#report-json img').count(),0);
+    const originalJson=await page.locator('#report-json').textContent();
+    for (const [language,title,duration] of [['it',/Segnalazione pronta/,/giorni/],['es',/Informe listo/,/días/],['en',/Report ready/,/days/]]) {
+      await page.locator(`[data-locale=${language}]`).click();
+      assert.match(await page.locator('#confirmation-title').textContent(),title);
+      assert.match(await page.locator('#report-summary').textContent(),duration);
+      assert.equal(await page.locator('#report-json').textContent(),originalJson);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    }
     await page.screenshot({path:resolve(evidence,`${viewport.name}-confirmation.png`),fullPage:true});
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    await page.locator('[data-locale=es]').click();
     await page.locator('#start-new').click();
+    assert.equal(await page.locator('html').getAttribute('lang'),'es');
     for(const id of ['employee','machine','part','problem','start','end','start-date','end-date','description']) assert.equal(await page.locator(`#${id}`).inputValue(),'');
     for (const side of ['start','end']) {
       assert.equal(await page.locator(`#${side}-date`).isVisible(),false);
@@ -131,6 +176,7 @@ try {
     assert.equal(await page.locator('#part').isDisabled(),true);
     assert.equal(await page.locator('#report-json').textContent(),'');
     assert.match(await page.locator('#duration').textContent(),/—/);
+    await page.locator('[data-locale=en]').click();
     // Check end-only fallback, same-day display and remove-date clearing after reset.
     await page.locator('#start').selectOption('08:00');
     await page.locator('#end').selectOption('09:00');
@@ -144,10 +190,11 @@ try {
     await page.locator('#report-form').waitFor({state:'visible'});
     assert.equal(await page.locator('#confirmation').isVisible(),false);
     assert.equal(await page.locator('#description').inputValue(),'');
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
     assert.deepEqual(errors,[]);
-    const allowed=['/','/css/styles.css','/js/static-app.js','/js/app.js','/js/submission.js','/data/config.json'];
+    const allowed=['/','/css/styles.css','/js/static-app.js','/js/app.js','/js/i18n.js','/js/submission.js','/data/config.json'];
     assert.ok(requests.every(req=>req.method==='GET' && new URL(req.url).origin===base() && allowed.includes(new URL(req.url).pathname)),JSON.stringify(requests));
-    results.push({viewport,checks:'PASS: plain select, field order, cascading resets, 96 times, optional date errors/fallback/reset, dated receipt, text-only XSS rendering, no storage or submission network, no overflow, 44px controls',layout});
+    results.push({viewport,checks:'PASS: three interface languages preserve English options, entered values and receipt JSON; localized errors/confirmations; English default and language-preserving reset; plain select, cascades, dates, no storage or submission network, no overflow, 44px controls',layout});
     await context.close();
   }
   await writeFile(resolve(evidence,'browser-results.json'),JSON.stringify({testedAt:new Date().toISOString(),browser:browser.version(),results},null,2)+'\n');

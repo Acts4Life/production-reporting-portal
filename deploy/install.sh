@@ -4,7 +4,7 @@ set -eu
 [ "$(id -u)" = 0 ] || { echo 'Run with sudo.' >&2; exit 1; }
 cd "$(dirname "$0")/.."
 sh deploy/preflight.sh
-python3 -m unittest discover -s tests -p test_server.py -v
+python3 -m unittest discover -s tests -v
 id portal >/dev/null 2>&1 || useradd --system --home-dir /nonexistent --shell /usr/sbin/nologin portal
 mkdir -p /var/backups
 backup_dir="$(mktemp -d /var/backups/portal-deploy-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX)"
@@ -21,9 +21,11 @@ done
 sh deploy/configure.sh "$PWD" /opt/production-reporting-portal
 systemctl stop portal.service 2>/dev/null || true
 # Config validation and seeding happen before stopping the running service.
-for path in index.html css js server; do
+for path in index.html leadership.html css js server; do
     cp -R "$path" /opt/production-reporting-portal/
 done
+# The previous application was backed up above; retire its removed page.
+rm -f /opt/production-reporting-portal/supervisor.html
 cp -p data/config.example.json /opt/production-reporting-portal/data/config.example.json
 chown -R root:root /opt/production-reporting-portal
 chmod -R a+rX /opt/production-reporting-portal

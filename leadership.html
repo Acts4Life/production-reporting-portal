@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#185b42">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Production Reporting Portal</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script type="module" src="js/dashboard.js"></script>
+</head>
+<body data-dashboard="leadership">
+<header class="site-header"><div class="header-inner">
+    <div class="portal-brand"><h1 data-i18n="portalTitle">Production Reporting Portal</h1><nav id="portal-nav" class="portal-nav" aria-label="Portal pages"><a href="/" data-page="report" data-i18n="navReport">Report</a><a href="/leadership" data-page="leadership" data-i18n="navLeadership">Leadership</a></nav></div>
+    <nav class="language-tabs" aria-label="Interface language" data-i18n-aria="interfaceLanguage">
+      <button type="button" data-locale="en" lang="en" aria-pressed="true"><svg class="flag" data-country="us" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><rect width="24" height="16" fill="white"/><rect y="0.000" width="24" height="1.231" fill="#b22234"/><rect y="2.462" width="24" height="1.231" fill="#b22234"/><rect y="4.923" width="24" height="1.231" fill="#b22234"/><rect y="7.385" width="24" height="1.231" fill="#b22234"/><rect y="9.846" width="24" height="1.231" fill="#b22234"/><rect y="12.308" width="24" height="1.231" fill="#b22234"/><rect y="14.769" width="24" height="1.231" fill="#b22234"/><rect width="10" height="8.6" fill="#3c3b6e"/><circle cx="2" cy="1.8" r=".38" fill="white"/><circle cx="5" cy="1.8" r=".38" fill="white"/><circle cx="8" cy="1.8" r=".38" fill="white"/><circle cx="2" cy="4.2" r=".38" fill="white"/><circle cx="5" cy="4.2" r=".38" fill="white"/><circle cx="8" cy="4.2" r=".38" fill="white"/><circle cx="2" cy="6.6" r=".38" fill="white"/><circle cx="5" cy="6.6" r=".38" fill="white"/><circle cx="8" cy="6.6" r=".38" fill="white"/></svg><span>English</span></button>
+      <button type="button" data-locale="it" lang="en" aria-pressed="false"><svg class="flag" data-country="it" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><rect width="24" height="16" fill="white"/><rect width="8" height="16" fill="#009246"/><rect x="16" width="8" height="16" fill="#ce2b37"/></svg><span>Italian</span></button>
+      <button type="button" data-locale="es" lang="en" aria-pressed="false"><svg class="flag" data-country="es" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><rect width="24" height="16" fill="#aa151b"/><rect y="4" width="24" height="8" fill="#f1bf00"/><path d="M7 6h3v4H7z" fill="#aa151b"/><path d="M7 6h3v1H7zM8 5h1v1H8z" fill="#c8a000"/></svg><span>Spanish</span></button>
+    </nav>
+  </div></header>
+  <main class="dashboard-main">
+    <div class="dashboard-heading"><h2 data-i18n="navLeadership">Leadership</h2><button id="refresh" type="button" class="secondary" data-i18n="refresh">Refresh</button></div>
+    <p class="notice" data-i18n="pilotNoticeBody">Fictional data. Reports are saved on the central server.</p>
+    <form id="filters" class="filter-card">
+      <div class="field"><label for="from" data-i18n="fromDate">From</label><input id="from" type="date" lang="en" required></div>
+      <div class="field"><label for="to" data-i18n="toDate">To</label><input id="to" type="date" lang="en" required></div>
+      <div class="field"><label for="line-filter" data-i18n="productionLine">Production line</label><select id="line-filter" lang="en"></select></div>
+      <div class="field"><label for="machine-filter" data-i18n="machine">Machine</label><select id="machine-filter" lang="en" disabled></select></div>
+      <div class="field"><label for="problem-filter" data-i18n="problem">Problem category</label><select id="problem-filter" lang="en"></select></div>
+      <button type="submit" class="primary" data-i18n="applyFilters">Apply</button>
+    </form>
+    <p id="dashboard-status" role="status" data-i18n="loading">Loading…</p>
+    <div id="dashboard-error" class="error-summary" role="alert" hidden></div>
+    <section id="metrics" class="metrics" aria-label="Summary"></section>
+    <p id="overlap-note" class="metric-note" data-i18n="overlapNote" hidden>Overlapping reports count once per machine in downtime totals.</p>
+    <div class="charts">
+      <section class="chart-card"><h3 data-i18n="trendTitle">Daily machine downtime</h3><div id="trend-chart"></div></section>
+      <section class="chart-card"><h3 data-i18n="lineChartTitle">Machine downtime by line</h3><div id="line-chart"></div></section>
+      <section class="chart-card"><h3 data-i18n="machineChartTitle">Machine downtime by equipment</h3><div id="machine-chart"></div></section>
+      <section class="chart-card"><h3 data-i18n="problemChartTitle">Reported duration by category</h3><div id="problem-chart"></div></section>
+    </div>
+    <section class="report-list"><h3 data-i18n="reports">Reports</h3><p class="metric-note" data-i18n="periodNote">Downtime totals cover the selected period. Report details show the full event.</p><div class="table-scroll"><table><thead><tr><th data-i18n="ticket">Ticket</th><th data-i18n="eventDate">Date</th><th data-i18n="employee">Employee</th><th data-i18n="productionLine">Production line</th><th data-i18n="machine">Machine</th><th data-i18n="problem">Problem category</th><th data-i18n="durationLabel">Duration</th></tr></thead><tbody id="report-rows"></tbody></table></div><p id="empty-state" data-i18n="emptyData" hidden>No reports in this period.</p><div class="pagination"><button id="previous" class="secondary" type="button" data-i18n="previous">Previous</button><span id="page-count" aria-live="polite"></span><button id="next" class="secondary" type="button" data-i18n="next">Next</button></div></section>
+    <dialog id="report-dialog"><div class="dialog-heading"><h2 id="detail-title"></h2><button id="close-dialog" class="secondary" type="button" data-i18n="close">Close</button></div><dl id="detail-summary"></dl><label data-i18n="description">Description</label><p id="detail-description" lang="en"></p><details><summary data-i18n="viewJson">View report JSON</summary><pre id="detail-json" lang="en"></pre></details></dialog>
+  </main>
+
+</body>
+</html>

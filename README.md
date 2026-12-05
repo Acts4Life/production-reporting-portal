@@ -1,10 +1,43 @@
-# Production Reporting Portal v0.3.0
+# Production Reporting Portal v0.5.1 demo
 
-A dependency-free, single-page HTML/CSS/vanilla JavaScript reporting demo with an optional, separate Python/SQLite LAN pilot. No build step, npm runtime dependencies or external service is required. Names and equipment in the example are fictional. **Static reports are not sent or saved.**
+A production-reporting demo built with HTML, CSS and vanilla JavaScript, with an optional Python/SQLite backend for saved tickets and a leadership dashboard. No build step, npm runtime dependencies or external service is required. Names and equipment are fictional. The static preview simulates submissions; the Python pilot saves reports centrally.
 
 The source repository [Acts4Life/production-reporting-portal](https://github.com/Acts4Life/production-reporting-portal) is public. Keep real employee/equipment configuration, reports, backups and credentials outside version control. This source update makes no claim about live deployments.
 
+## Workflow and architecture
+
+These diagrams describe the saved-report Python/SQLite pilot. Open either picture to view it at full resolution.
+
+### Reporting workflow
+
+![Five-step reporting workflow: choose equipment, describe downtime, submit, receive a saved ticket, then review Leadership.](docs/images/reporting-workflow.png)
+
+### Engineering architecture and data flow
+
+![Browser HTML/CSS/JavaScript exchanges HTTP and JSON with a Python backend; the server validates and saves reports in SQLite and returns dashboard rollups.](docs/images/engineering-data-flow.png)
+
+Both database boxes in the engineering diagram represent the same SQLite file, shown once for writes and once for reads. Interface translation preserves configured names and entered text.
+
+## Saved reporting and dashboards
+
+Run the Python pilot to save reports and serve two pages: `/` for reporting and `/leadership` for downtime charts, filtered ticket history and details. The retired `/supervisor` address redirects to leadership. The current dashboards are read-only fictional-data demos for a trusted LAN. Authentication, supervisor corrections/notes and active repair assignments remain planned follow-ups.
+
+The server assigns stable ticket numbers and preserves old report payloads. Dashboard filters cover date, line, machine and category. Downtime totals merge overlapping intervals per machine and split multi-day stops across calendar days; category charts show summed reported duration. The period limits are inclusive calendar dates and a maximum of 367 days. Old undated reports use their submission date, which is identified in ticket details. The configured server timezone applies to those defaults. Leadership opens from the first day of the month two months ago through today, refreshes every 30 seconds while visible and provides manual refresh.
+
+Use `python3 -m unittest discover -s tests -v` for all backend and dashboard tests. Native deployment uses the existing installer and a separate data mount. Docker remains a later packaging phase.
+
+## Fictional demonstration history
+
+To populate a disposable demo explicitly, run `python3 server/demo_history.py --data ./var --config data/config.json --year 2026 --apply`. Back up an existing demo database first. This adds 425 fictional October reports and 325 fictional November reports, using the configured employee/equipment/category relationships. Stable report UUIDs make repeating the same seed idempotent; existing reports are preserved. Omit `--apply` for a count preview. This is a local CLI operation, not a browser/API endpoint. No sample database, real config or report export belongs in Git.
+
+## Backend and dashboard plan
+
+The saved [backend and dashboard plan](BACKEND-PLAN.md) records the original roadmap, current two-page scope and implementation sequence. The shared demo runs directly on a Debian or Ubuntu server as a managed service. Containerization follows stakeholder approval of the demo, with persistent data kept separate from application packaging.
 ## Start the static demo
+
+On Windows, double-click **`launcher/Start Local Demo.cmd`** to start the demo on this PC and open it in your browser at **http://127.0.0.1:8765/**. Python 3 must be available as `python.exe`. The server runs in the background on loopback only. Use `launcher/Stop Local Demo.cmd` to stop it. The launcher preserves any existing local configuration and uses the fictional example when no config is present. Logs and process state stay in ignored `var/`.
+
+The **English**, **Italian**, and **Spanish** tabs translate the interface. English is the default on each page load. Labels, help, buttons, validation, duration units and confirmations change immediately. Dropdown choices, line names, empty-option prompts, example input text and anything you enter remain in English or exactly as entered. Language changes preserve selected equipment, times, dates, description and receipt. Report JSON stays in the original English schema and configured names; no language preference is stored. Starting a new report keeps the current interface language until reload.
 
 Clone or unpack the source, then copy the fictional template before the first launch. Existing local configuration should be preserved when updating.
 
@@ -69,7 +102,7 @@ Node.js 20+ and Python 3.10+ are development tools, not browser runtime dependen
 
 ```sh
 node --test tests/report.test.mjs
-python3 -m unittest discover -s tests -p test_server.py -v
+python3 -m unittest discover -s tests -v
 sh -n deploy/install.sh deploy/configure.sh deploy/preflight.sh
 ```
 
@@ -83,9 +116,23 @@ node tests/browser.mjs
 
 Or point `PLAYWRIGHT_MODULE` to an existing Playwright module entry. It serves the example fixture in memory at the config route, so no real config is needed. It checks desktop, tablet and phone field order, cascades, optional date validation/reset, full receipt flow, no POST/storage, XSS text rendering, overflow and 44px controls. Results/screenshots go to `evidence/`. `tests/pilot-browser.mjs` is a separate explicit integration test that saves fictional reports only to `PORTAL_TEST_URL`; use a disposable local pilot for verification. Set `TMPDIR` (Unix) or `TEMP` (Windows) to a writable directory if necessary.
 
-See `evidence/verification.md` for the actual checks and limitations of this release. Launcher compilation, service installation, physical browsers and live deployment require their respective environments and are not implied by unit test results.
+See [v0.5.1 verification](evidence/verification-v0.5.1.md) for current checks and limitations. Earlier verification files describe their named historical releases. Launcher compilation, service installation, physical browsers and live deployment require their respective environments and are not implied by unit test results.
 
 ## Changes
+
+- **2026-12-05, GitHub documentation:** Published the v0.5.1 build with reporting-workflow and engineering data-flow pictures embedded above.
+
+- **2026-12-05, v0.5.1 demo:** Removed the Supervisor page; leadership retains charts, ticket history and details. Added an idempotent fictional-history seed for October/November and a default range that includes both prior months.
+
+- **2026-12-04, v0.5.0 demo:** Added saved ticket numbers, supervisor report history/details, leadership charts, shared filters, overlap handling and read-only dashboard APIs. The live demo preserves existing data and native service deployment.
+
+- **2026-12-04, backend planning:** Saved the reporting and dashboard plan in BACKEND-PLAN.md, including a native Ubuntu shared demo followed by containerization after demo approval. Ticket workflow remains an open design decision.
+
+- **2026-12-04, section shading:** Added soft green equipment, blue downtime and lavender description panels with matching edge accents. Input fields stay white for clear contrast.
+
+- **2026-12-04, local layout update:** Compact language controls at the top right with US, Italy and Spain flag icons; removed the promotional copy, section introductions, footer and long hints. Form labels, validation and English report values are preserved.
+
+- **2026-12-04, v0.4.0:** Added English/Italian/Spanish interface tabs while preserving English configured values and report data, plus Windows start/stop launchers for a local static demo. Language switching keeps in-progress reports and receipts intact.
 
 - **2026-12-04, v0.3.0:** Optional independent start/end dates, strict civil calendar validation, multi-day duration fields/display, plain employee select, arbitrary scoped configuration validation, ignored local config plus fictional template, local-only static receipt and explicit separate pilot transport. Pilot preserves dated payloads and legacy undated idempotency; installer preserves existing configuration. Updated tests and public-source/setup documentation.
 - 2026-12-02, v0.2.1: Existing Python SQLite pilot, systemd deployment/preflight, backup/export and Windows launcher handoff. Retained in this release.
