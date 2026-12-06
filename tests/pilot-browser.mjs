@@ -29,8 +29,9 @@ try {
     await page.locator('#employee').selectOption('demo-employee-01');
     await page.locator('.line-button').first().click();
     await page.locator('#machine').selectOption('demo-l01-m1');
-    await page.locator('#part').selectOption('DEMO-L01-M1-P1');
     await page.locator('#problem').selectOption('mechanical');
+    await page.locator('#component').selectOption('drive');
+    await page.locator('#part').selectOption('DEMO-L01-M1-P1');
     await page.locator('#start').selectOption('23:45');
     await page.locator('#end').selectOption('00:15');
     await page.locator('#start-add-date').click();
@@ -58,6 +59,7 @@ try {
     await page.locator('#confirmation').waitFor({state:'visible'});
     const receipt = JSON.parse(await page.locator('#report-json').textContent());
     assert.equal(receipt.mode,'server-pilot');
+    assert.deepEqual(receipt.component,{id:'drive',name:'Drive assembly'});
     assert.equal(receipt.downtime.durationMinutes,30);
     assert.equal(receipt.downtime.crossesMidnight,true);
     assert.equal(receipt.downtime.multiDay,true);

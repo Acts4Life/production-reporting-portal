@@ -1,4 +1,4 @@
-import { calculateDowntime, buildReport, submitReport, validateConfig } from './submission.js';
+import { calculateDowntime, buildReport, submitReport, validateConfig, problemTypesForMachine } from './submission.js';
 import { translate, errorKey } from './i18n.js';
 
 const byId = id => document.getElementById(id);
@@ -7,6 +7,7 @@ const employee = byId('employee');
 const machine = byId('machine');
 const part = byId('part');
 const problem = byId('problem');
+const component = byId('component');
 const start = byId('start');
 const end = byId('end');
 const description = byId('description');
@@ -66,10 +67,37 @@ function selectLine(id) {
   const line = config.lines.find(item => item.id === id);
   options(machine, line?.machines || [], line ? 'Select a machine' : 'Select a line first');
   machine.disabled = !line;
-  options(part, [], 'Select a machine first');
+  options(problem, [], 'Select a machine first');
+  problem.disabled = true;
+  options(component, [], 'Select a problem type first');
+  component.disabled = true;
+  options(part, [], 'Select a component first');
   part.disabled = true;
   byId('line-error').hidden = true;
   refreshErrors();
+}
+function selectedMachine() {
+  return config.lines.find(item => item.id === selectedLine)?.machines.find(item => item.id === machine.value);
+}
+function selectedProblemType() {
+  return problemTypesForMachine(selectedMachine(), config).find(item => item.id === problem.value);
+}
+function changeMachine() {
+  const selected = selectedMachine();
+  options(problem, problemTypesForMachine(selected, config), selected ? 'Select a problem type' : 'Select a machine first');
+  problem.disabled = !selected;
+  changeProblemType();
+}
+function changeProblemType() {
+  const selected = selectedProblemType();
+  options(component, selected?.components || [], selected ? 'Select a component' : 'Select a problem type first');
+  component.disabled = !selected;
+  changeComponent();
+}
+function changeComponent() {
+  const selected = selectedProblemType()?.components.find(item => item.id === component.value);
+  options(part, selected?.parts || [], selected ? 'Select a part' : 'Select a component first');
+  part.disabled = !selected;
 }
 function showDuration() {
   byId('duration').replaceChildren();
@@ -144,6 +172,9 @@ function renderSummary(report) {
   if (report.ticketNumber) summaryRow(t('ticket'), report.ticketNumber, true);
   summaryRow(t('employee'), report.employee.name, true);
   summaryRow(t('equipment'), `${report.line.name} / ${report.machine.name}`, true);
+  summaryRow(t('problem'), report.problem.name, true);
+  if (report.component) summaryRow(t('component'), report.component.name, true);
+  summaryRow(t('part'), report.part.name, true);
   const downtime = report.downtime;
   summaryRow(t('downtime'), downtime.multiDay ? t('daysText', { days: downtime.durationDays.toFixed(4) }) : t('durationSummary', { minutes: downtime.durationMinutes, hours: downtime.durationHours.toFixed(2), overnight: downtime.crossesMidnight ? ` · ${t('nextDay')}` : '' }));
 }
@@ -162,7 +193,7 @@ async function handleSubmit(event) {
   byId('submit-report').disabled = true;
   try {
     currentDuration();
-    const report = pendingReport || buildReport({ employeeId: employee.value, lineId: selectedLine, machineId: machine.value, partId: part.value, problemId: problem.value, start: start.value, end: end.value, startDate: byId('start-date').value, endDate: byId('end-date').value, description: description.value }, config);
+    const report = pendingReport || buildReport({ employeeId: employee.value, lineId: selectedLine, machineId: machine.value, problemId: problem.value, componentId: component.value, partId: part.value, start: start.value, end: end.value, startDate: byId('start-date').value, endDate: byId('end-date').value, description: description.value }, config);
     pendingReport = report;
     const receipt = await sendReport(report);
     const result = receipt.report;
@@ -191,7 +222,7 @@ export async function init(transport = submitReport, pilot = false) {
     if (!response.ok) throw new Error('Configuration unavailable');
     config = validateConfig(await response.json());
     options(employee, config.employees, 'Select an employee');
-    options(problem, config.problems, 'Select a problem category');
+    selectLine('');
     for (const line of config.lines) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -223,11 +254,9 @@ export async function init(transport = submitReport, pilot = false) {
       input.addEventListener('input', showDuration);
       input.addEventListener('change', showDuration);
     }
-    machine.addEventListener('change', () => {
-      const selectedMachine = config.lines.find(item => item.id === selectedLine)?.machines.find(item => item.id === machine.value);
-      options(part, selectedMachine?.parts || [], selectedMachine ? 'Select a part number' : 'Select a machine first');
-      part.disabled = !selectedMachine;
-    });
+    machine.addEventListener('change', changeMachine);
+    problem.addEventListener('change', changeProblemType);
+    component.addEventListener('change', changeComponent);
     start.addEventListener('change', showDuration);
     end.addEventListener('change', showDuration);
     form.addEventListener('submit', handleSubmit);

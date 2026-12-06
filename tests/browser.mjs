@@ -46,8 +46,8 @@ try {
     assert.equal(await page.locator('#machine').isDisabled(),true);
     assert.equal(await page.locator('#part').isDisabled(),true);
     assert.match(await page.locator('.notice').textContent(),/not sent or saved/);
-    const order = await page.locator('#report-form').evaluate(form=>[...form.querySelectorAll('#employee,#line-buttons,#machine,#part,#problem,#start,#end,#duration,#description,#submit-report')].map(node=>node.id));
-    assert.deepEqual(order,['employee','line-buttons','machine','part','problem','start','end','duration','description','submit-report']);
+    const order = await page.locator('#report-form').evaluate(form=>[...form.querySelectorAll('#employee,#line-buttons,#machine,#problem,#component,#part,#start,#end,#duration,#description,#submit-report')].map(node=>node.id));
+    assert.deepEqual(order,['employee','line-buttons','machine','problem','component','part','start','end','duration','description','submit-report']);
     for (const side of ['start','end']) {
       assert.equal(await page.locator(`#${side}-date`).isVisible(),false);
       assert.equal(await page.locator(`#${side}-add-date`).getAttribute('aria-expanded'),'false');
@@ -58,12 +58,21 @@ try {
     const firstLine=fixture.lines[0], firstMachine=firstLine.machines[0];
     await page.locator('.line-button').first().click();
     await page.locator('#machine').selectOption(firstMachine.id);
-    await page.locator('#part').selectOption(firstMachine.parts[0].id);
+    const firstType=firstMachine.problemTypes[0], firstComponent=firstType.components[0];
+    await page.locator('#problem').selectOption(firstType.id);
+    await page.locator('#component').selectOption(firstComponent.id);
+    await page.locator('#part').selectOption(firstComponent.parts[0].id);
+    const otherComponent=firstType.components.at(-1);
+    await page.locator('#component').selectOption(otherComponent.id);
+    assert.equal(await page.locator('#part').inputValue(),'');
+    assert.deepEqual(await page.locator('#part option').evaluateAll(nodes=>nodes.map(n=>n.value)),['',...otherComponent.parts.map(p=>p.id)]);
     if(firstLine.machines.length>1) {
       const other=firstLine.machines[1];
       await page.locator('#machine').selectOption(other.id);
       assert.equal(await page.locator('#part').inputValue(),'');
-      assert.deepEqual(await page.locator('#part option').evaluateAll(nodes=>nodes.map(n=>n.value)),['',...other.parts.map(p=>p.id)]);
+      assert.equal(await page.locator('#component').isDisabled(),true);
+      assert.equal(await page.locator('#part').isDisabled(),true);
+      assert.deepEqual(await page.locator('#problem option').evaluateAll(nodes=>nodes.map(n=>n.value)),['',...other.problemTypes.map(p=>p.id)]);
     }
     const line=fixture.lines.at(-1), machine=line.machines[0];
     await page.locator('.line-button').last().click();
@@ -72,8 +81,10 @@ try {
     assert.equal(await page.locator('#part').isDisabled(),true);
     assert.deepEqual(await page.locator('#machine option').evaluateAll(nodes=>nodes.map(n=>n.value)),['',...line.machines.map(m=>m.id)]);
     await page.locator('#machine').selectOption(machine.id);
-    await page.locator('#part').selectOption(machine.parts[0].id);
-    await page.locator('#problem').selectOption(fixture.problems[0].id);
+    const selectedType=machine.problemTypes[0], selectedComponent=selectedType.components[0];
+    await page.locator('#problem').selectOption(selectedType.id);
+    await page.locator('#component').selectOption(selectedComponent.id);
+    await page.locator('#part').selectOption(selectedComponent.parts[0].id);
     for(const id of ['start','end']) assert.equal(await page.locator(`#${id} option`).count(),97);
     assert.ok(await page.locator('#start option').evaluateAll(nodes=>nodes.slice(1).every(n=>/:(00|15|30|45)$/.test(n.value))));
     await page.locator('#start').selectOption('08:00');
@@ -141,8 +152,9 @@ try {
     assert.deepEqual(report.employee,fixture.employees[0]);
     assert.deepEqual(report.line,{id:line.id,name:line.name});
     assert.deepEqual(report.machine,{id:machine.id,name:machine.name});
-    assert.deepEqual(report.part,machine.parts[0]);
-    assert.deepEqual(report.problem,fixture.problems[0]);
+    assert.deepEqual(report.part,selectedComponent.parts[0]);
+    assert.deepEqual(report.component,{id:selectedComponent.id,name:selectedComponent.name});
+    assert.deepEqual(report.problem,{id:selectedType.id,name:selectedType.name});
     assert.equal(report.downtime.durationMinutes,30);
     assert.equal(report.downtime.durationDays,30/1440);
     assert.equal(report.downtime.multiDay,true);
@@ -166,7 +178,7 @@ try {
     await page.locator('[data-locale=es]').click();
     await page.locator('#start-new').click();
     assert.equal(await page.locator('html').getAttribute('lang'),'es');
-    for(const id of ['employee','machine','part','problem','start','end','start-date','end-date','description']) assert.equal(await page.locator(`#${id}`).inputValue(),'');
+    for(const id of ['employee','machine','problem','component','part','start','end','start-date','end-date','description']) assert.equal(await page.locator(`#${id}`).inputValue(),'');
     for (const side of ['start','end']) {
       assert.equal(await page.locator(`#${side}-date`).isVisible(),false);
       assert.equal(await page.locator(`#${side}-add-date`).getAttribute('aria-expanded'),'false');

@@ -25,9 +25,15 @@ def build_history(config, year):
         for index in range(count):
             line = rng.choices(config['lines'], weights=[len(config['lines']) - i + 3 for i in range(len(config['lines']))])[0]
             machine = rng.choice(line['machines'])
-            part = rng.choice(machine['parts'])
+            part = rng.choice(machine['parts']) if config['schemaVersion'] == '1.0' else None
             employee = rng.choice(config['employees'])
             problem = rng.choices(config['problems'], weights=[{'mechanical': 7, 'electrical': 4, 'material': 5, 'quality': 2, 'setup': 3}.get(item['id'], 1) for item in config['problems']])[0]
+            component = None
+            if config['schemaVersion'] == '2.0':
+                available = machine['problemTypes']
+                problem = rng.choices(available, weights=[{'mechanical': 7, 'electrical': 4, 'material': 5, 'quality': 2, 'setup': 3}.get(item['id'], 1) for item in available])[0]
+                component = rng.choice(problem['components'])
+                part = rng.choice(component['parts'])
             day = rng.choices(days, weights=[5 if day.weekday() < 5 else 1 for day in days])[0]
             start = dt.datetime.combine(day, dt.time()) + dt.timedelta(minutes=rng.randrange(20, 88) * 15)
             duration = rng.choices([15,30,45,60,90,120,180,240,360,480,1440,2160,2880], weights=[20,25,18,15,10,7,4,3,2,1,0.3,0.2,0.1])[0]
@@ -37,10 +43,11 @@ def build_history(config, year):
             end = start + dt.timedelta(minutes=duration)
             reason = rng.choice(reasons.get(problem['id'], ('Equipment check completed', 'Process setting reviewed')))
             reports.append({
-                'schemaVersion':'1.0', 'mode':'server-pilot',
+                'schemaVersion':config['schemaVersion'], 'mode':'server-pilot',
                 'reportId':str(uuid.uuid5(uuid.NAMESPACE_URL, f'https://production-reporting.invalid/demo-history/{year}/{month:02d}/{index:04d}/v1')),
                 'employee':{'id':employee['id']}, 'line':{'id':line['id']},
                 'machine':{'id':machine['id']}, 'part':{'id':part['id']}, 'problem':{'id':problem['id']},
+                **({'component':{'id':component['id']}} if component else {}),
                 'downtime':{'start':start.strftime('%H:%M'), 'end':end.strftime('%H:%M'), 'startDate':start.date().isoformat(), 'endDate':end.date().isoformat()},
                 'description':f'Fictional demo history. {reason}. Trial run checked before restarting. Sample event {month:02d}-{index+1:03d}.'
             })

@@ -1,22 +1,70 @@
-# Production Reporting Portal v0.5.1 demo
+# Production Reporting Portal v0.6.0 demo
 
 A production-reporting demo built with HTML, CSS and vanilla JavaScript, with an optional Python/SQLite backend for saved tickets and a leadership dashboard. No build step, npm runtime dependencies or external service is required. Names and equipment are fictional. The static preview simulates submissions; the Python pilot saves reports centrally.
 
 The source repository [Acts4Life/production-reporting-portal](https://github.com/Acts4Life/production-reporting-portal) is public. Keep real employee/equipment configuration, reports, backups and credentials outside version control. This source update makes no claim about live deployments.
 
-## Workflow and architecture
+## Architecture and visual guides
 
-These diagrams describe the saved-report Python/SQLite pilot. Open either picture to view it at full resolution.
+### Current native application - v0.6.0
 
-### Reporting workflow
+The current application runs directly with Python and SQLite. The form follows **Machine → Problem Type → Component → Part**, after Employee and Production line. The two pictures below describe the implemented reporting and leadership flow. Open a picture to view it at full resolution.
 
-![Five-step reporting workflow: choose equipment, describe downtime, submit, receive a saved ticket, then review Leadership.](docs/images/reporting-workflow.png)
+![Current v0.6.0 reporting workflow: select the full equipment hierarchy, describe downtime, submit, receive a saved ticket, and review Leadership.](docs/images/reporting-workflow.png)
 
-### Engineering architecture and data flow
+![Current v0.6.0 engineering architecture: browser requests and JSON responses, Python validation of the full hierarchy, SQLite commits and dashboard rollups.](docs/images/engineering-data-flow.png)
 
-![Browser HTML/CSS/JavaScript exchanges HTTP and JSON with a Python backend; the server validates and saves reports in SQLite and returns dashboard rollups.](docs/images/engineering-data-flow.png)
+The two database views in the engineering picture refer to the same SQLite file, shown for its write and read paths. Interface translation preserves configured names and entered text.
 
-Both database boxes in the engineering diagram represent the same SQLite file, shown once for writes and once for reads. Interface translation preserves configured names and entered text.
+### Proposed container platform and production-software strategy
+
+The following pictures are **future designs and business proposals**, not deployed features. They show independent applications for Selection, Glaze Line and Maintenance, persistent host folders, CSV archives, a planned parts-file importer, and a strategy for AI-assisted software built around long-lived production workflows. Docker, HTTPS routing, scheduled CSV ingestion and browser catalog refresh still require implementation and validation.
+
+See the [proposed container architecture and operating model](CONTAINER-ARCHITECTURE.md) for the detailed design and cost/value approach. Expand a guide below; each image also opens at full resolution.
+
+<details>
+<summary>Proposed container architecture - technical view</summary>
+
+![Proposed independently built department containers, browser access, per-app host storage, CSV archives, backups and the full machine/problem-type/component/part import path.](docs/images/proposed-container-architecture.png)
+
+</details>
+
+<details>
+<summary>Proposed container platform - production-manager view</summary>
+
+![Plain-language proposed platform: any approved browser device, separate department apps, preserved records, CSV archives, automatic parts updates and the four-level part lookup.](docs/images/proposed-container-overview.png)
+
+</details>
+
+<details>
+<summary>Production management - business benefits and shared understanding</summary>
+
+![Proposed benefits of AI-assisted custom production apps, supervisor insight, shared lessons and a build/run/maintain cost-and-value scorecard.](docs/images/production-business-benefits.png)
+
+</details>
+
+<details>
+<summary>Executive strategy - long-lived production software</summary>
+
+![CFO, COO and CEO perspectives on AI-assisted custom production software, independent containers, expected service life, internal knowledge and measured total ownership cost.](docs/images/executive-production-strategy.png)
+
+</details>
+
+## Find parts through four levels
+
+The form now follows **Machine → Problem Type → Component → Part**, after Employee and Production line. Every choice narrows the next dropdown. A parent change clears and disables the remaining selections until their new parents are chosen. Labels translate into English, Italian or Spanish; catalog values and entered text stay unchanged.
+
+The schema 2.0 catalog nests `lines[].machines[].problemTypes[].components[].parts[]`. The top-level `problems` array remains the canonical problem-type ID/name catalog for reporting and dashboard compatibility; each machine enables its own subset. IDs are unique within each parent collection. The same component or part ID may appear under another parent, so all levels must be supplied and validated together.
+
+New schema 2.0 reports store the selected `problem`, `component` and `part` ID/name snapshots. Both JavaScript and Python validate the complete path. Older schema 1.0 reports remain unchanged and readable; their missing component is displayed as “Not recorded.” Identical retries return the original report even after catalog names or availability change. A new submission cannot omit the component when using a schema 2.0 catalog.
+
+The fictional example has multiple problem types, components and small filtered part lists per machine. Existing flat catalogs still load through a clearly named General component; no real component assignments are guessed. The installer continues preserving existing configuration. An explicit catalog upgrade can be prepared with `configuration.upgrade_config` and validated before replacing a private runtime config under backup.
+
+### Future parts CSV
+
+[data/parts.example.csv](data/parts.example.csv) illustrates the future import mapping: `line_id,line_name,machine_id,machine_name,problem_type_id,problem_type_name,component_id,component_name,part_id,part_name,active`. The full ID path is the row key. Names are display labels; import logic must not infer relationships from names alone.
+
+The scheduled CSV watcher/importer remains planned. A future importer will validate complete parent paths, update the catalog atomically, preserve historical reports and expose the refreshed hierarchy through the config API. The template does not activate an import folder, watcher or automatic refresh in this release. The current-application pictures above include the v0.6.0 hierarchy. The proposed CSV/container pictures illustrate future integration work.
 
 ## Saved reporting and dashboards
 
@@ -65,9 +113,9 @@ Open **http://127.0.0.1:8080/**. Any static HTTP server works; `file://` is unsu
 
 `data/config.example.json` is the committed fictional template. **`data/config.json` is ignored and must remain untracked**; do not force-add it. Ignoring it does not hide what a static HTTP server serves, so use fictional information in any public demo. Real configuration must be supplied locally to an appropriately controlled installation.
 
-The schema is `schemaVersion: "1.0"`, `employees: [{id,name}]`, `lines: [{id,name,machines:[{id,name,parts:[{id,name}]}]}]`, and `problems: [{id,name}]`. Every array must be nonempty; any nonempty size is supported. IDs and names must be nonempty strings. IDs are unique within employees, lines and problems respectively, within each line's machines, and within each machine's parts. Reusing machine or part IDs under different parents is valid. The exported pure `validateConfig` validates on load and again inside `buildReport`; the pilot validates config before opening a database.
+The current example uses `schemaVersion: "2.0"`, `employees: [{id,name}]`, `lines: [{id,name,machines:[{id,name,problemTypes:[{id,name,components:[{id,name,parts:[{id,name}]}]}]}]}]`, and `problems: [{id,name}]`. Schema 1.0 flat machine-parts catalogs remain supported for compatibility. Every array must be nonempty; any nonempty size is supported. IDs and names must be nonempty strings. IDs are unique within employees, lines and problems respectively, within each line's machines, and within each machine's problem types, each problem type's components and each component's parts. Reusing machine or part IDs under different parents is valid. The exported pure `validateConfig` validates on load and again inside `buildReport`; the pilot validates config before opening a database.
 
-Field order is Employee (plain select), production line (generated buttons), machine, part, problem, start time, end time and description. Machine waits for a line; part waits for a machine. Changing line clears machine and part; changing machine clears part. Each time select provides all 96 quarter-hour values. Description is required, trimmed and limited to 2,000 characters. Names, descriptions and JSON render as text, never HTML. Controls have at least 44px touch targets and visible keyboard focus.
+Field order is Employee (plain select), production line (generated buttons), Machine, Problem Type, Component, Part, start time, end time and description. Each equipment dropdown waits for its parent. Changing a line, machine, problem type or component clears all descendants. Each time select provides all 96 quarter-hour values. Description is required, trimmed and limited to 2,000 characters. Names, descriptions and JSON render as text, never HTML. Controls have at least 44px touch targets and visible keyboard focus.
 
 ## Optional dates and duration
 
@@ -101,7 +149,7 @@ The server defaults to `data/config.json` beside the application, independent of
 Node.js 20+ and Python 3.10+ are development tools, not browser runtime dependencies:
 
 ```sh
-node --test tests/report.test.mjs
+node --test tests/report.test.mjs tests/hierarchy.test.mjs
 python3 -m unittest discover -s tests -v
 sh -n deploy/install.sh deploy/configure.sh deploy/preflight.sh
 ```
@@ -116,9 +164,13 @@ node tests/browser.mjs
 
 Or point `PLAYWRIGHT_MODULE` to an existing Playwright module entry. It serves the example fixture in memory at the config route, so no real config is needed. It checks desktop, tablet and phone field order, cascades, optional date validation/reset, full receipt flow, no POST/storage, XSS text rendering, overflow and 44px controls. Results/screenshots go to `evidence/`. `tests/pilot-browser.mjs` is a separate explicit integration test that saves fictional reports only to `PORTAL_TEST_URL`; use a disposable local pilot for verification. Set `TMPDIR` (Unix) or `TEMP` (Windows) to a writable directory if necessary.
 
-See [v0.5.1 verification](evidence/verification-v0.5.1.md) for current checks and limitations. Earlier verification files describe their named historical releases. Launcher compilation, service installation, physical browsers and live deployment require their respective environments and are not implied by unit test results.
+See [v0.6.0 verification](evidence/verification-v0.6.0.md) for the current hierarchy checks and limitations. Earlier verification files describe their named historical releases. Launcher compilation, service installation, physical browsers and live deployment require their respective environments and are not implied by unit test results.
 
 ## Changes
+
+- **2026-12-05, architecture publication:** Published the v0.6.0 build and refreshed current workflow/data-flow pictures. Added proposed container, production-manager and executive strategy guides, with explicit implementation status and a separate container operating-model plan.
+
+- **2026-12-05, v0.6.0 demo:** Added Machine → Problem Type → Component → Part selection, nested catalog validation, component snapshots, mixed-version history/export support, and a future CSV mapping template.
 
 - **2026-12-05, GitHub documentation:** Published the v0.5.1 build with reporting-workflow and engineering data-flow pictures embedded above.
 

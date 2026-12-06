@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { buildReport, calculateDowntime, submitReport, validateConfig } from '../js/submission.js';
-const config = JSON.parse(await readFile(new URL('../data/config.example.json', import.meta.url)));
+const config = JSON.parse(await readFile(new URL('./fixtures/config.legacy.json', import.meta.url)));
 const values = {employeeId: 'demo-employee-01', lineId: 'line-01', machineId: 'demo-l01-m1', partId: 'DEMO-L01-M1-P1', problemId: 'mechanical', start: '08:00', end: '09:15', description: '  Fictional feeder adjustment.  '};
 const clone = value => structuredClone(value);
 const item = (id, name = id) => ({id, name});

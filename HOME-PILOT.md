@@ -33,3 +33,11 @@ Backup and export output paths must be new files. CSV adds optional start/end da
 For restoration, stop the service during an approved maintenance window, preserve the current whole data directory including SQLite sidecars, verify backup integrity, and restore into a new empty directory as `reports.sqlite3`. Set correct ownership and switch the service's data path and writable-path restriction together. Never overwrite a running database or mix restored data with old WAL/SHM files. Retain the previous directory until acceptance.
 
 For application rollback, the installer saves previous app files and units under its printed `/var/backups/portal-deploy-*` directory. Restore those under an approved maintenance procedure while preserving the data filesystem and consistent database backup. Older application code cannot represent optional dates; rehearse rollback before adopting dated reports. No live service, reboot or deployment acceptance is established by this source handoff.
+
+## Catalog hierarchy and existing records
+
+Schema 2.0 catalogs nest machine/problem type/component/part collections. Keep the runtime config private and back it up before replacing it. `configuration.upgrade_config` makes a compatibility catalog that preserves every existing ID/name under General components; site-specific or CSV-derived component assignments require an explicit mapping. The installer preserves existing valid configuration and does not assign real parts to guessed components.
+
+New form submissions carry component snapshots. Existing reports are not rewritten. Mixed-version CSV exports include a Component column, empty for historical rows that never recorded one. A retried saved UUID is compared with the original selection IDs and input values, allowing an identical retry even if the current catalog was later renamed or changed.
+
+The parts CSV template documents a future importer; no scheduled folder watcher is installed by this release. Reusing the history seed after changing its catalog may correctly reject a conflicting existing seed ID rather than rewrite old demo records. Do not reseed the live history to migrate the catalog.

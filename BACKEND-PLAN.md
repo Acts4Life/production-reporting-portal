@@ -14,6 +14,14 @@ Supervisor notes, corrections/history, active repair assignments, authenticated 
 
 The user removed the separate Supervisor page. Reporting and Leadership remain; Leadership already includes ticket history and details. The fictional demo history now includes 425 October and 325 November 2026 reports, with existing submissions preserved. The roadmap below is historical; any future supervisor workflow should be reconsidered within the remaining pages. Docker still follows demo acceptance.
 
+## Catalog update: December 5, 2026
+
+The selected equipment path is now Machine → Problem Type → Component → Part. Future parts CSV rows must identify all of these levels, with line and stable IDs, so the UI can narrow the part list. Schema 2.0 reports snapshot component details while historical reports retain their original data. Scheduled file scanning, atomic CSV ingestion and configuration refresh remain later work; this native demo adds the hierarchy and illustrative CSV format.
+
+## Expanded container and production-software proposal
+
+See [CONTAINER-ARCHITECTURE.md](CONTAINER-ARCHITECTURE.md) and the README's proposed visual guides for independent department applications, host-mounted persistence, CSV inbox/archive flows and app-level cost/value tracking. These remain proposals; the current implementation is the native v0.6.0 demo with the four-level part lookup.
+
 ## Application pages
 
 | Page | Purpose |

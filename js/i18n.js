@@ -24,7 +24,7 @@ export const messages = {
     "part": "Part",
     "theStop": "The stop",
     "stopHelp": "Tell us what went wrong and when.",
-    "problem": "Problem category",
+    "problem": "Problem Type",
     "start": "Start",
     "end": "End",
     "addDate": "+ Add date",
@@ -105,7 +105,9 @@ export const messages = {
     "allProblems": "All categories",
     "dateBasis": "Date source",
     "dateBasedOnSubmission": "Submission date used when no event date was supplied.",
-    "noDowntime": "No downtime in this period."
+    "noDowntime": "No downtime in this period.",
+    "component": "Component",
+    "notRecorded": "Not recorded"
   },
   "it": {
     "portalTitle": "Portale delle segnalazioni di produzione",
@@ -132,7 +134,7 @@ export const messages = {
     "part": "Componente",
     "theStop": "Il fermo",
     "stopHelp": "Indica il problema e quando si è verificato.",
-    "problem": "Categoria del problema",
+    "problem": "Tipo di problema",
     "start": "Inizio",
     "end": "Fine",
     "addDate": "+ Aggiungi data",
@@ -213,7 +215,9 @@ export const messages = {
     "allProblems": "Tutte le categorie",
     "dateBasis": "Origine della data",
     "dateBasedOnSubmission": "Data di invio usata quando manca la data dell’evento.",
-    "noDowntime": "Nessun fermo nel periodo."
+    "noDowntime": "Nessun fermo nel periodo.",
+    "component": "Componente",
+    "notRecorded": "Non registrato"
   },
   "es": {
     "portalTitle": "Portal de informes de producción",
@@ -240,7 +244,7 @@ export const messages = {
     "part": "Pieza",
     "theStop": "La parada",
     "stopHelp": "Indica qué falló y cuándo.",
-    "problem": "Categoría del problema",
+    "problem": "Tipo de problema",
     "start": "Inicio",
     "end": "Fin",
     "addDate": "+ Añadir fecha",
@@ -321,7 +325,9 @@ export const messages = {
     "allProblems": "Todas las categorías",
     "dateBasis": "Origen de la fecha",
     "dateBasedOnSubmission": "Se usa la fecha de envío cuando falta la fecha del evento.",
-    "noDowntime": "No hay inactividad en este período."
+    "noDowntime": "No hay inactividad en este período.",
+    "component": "Componente",
+    "notRecorded": "No registrado"
   }
 };
 

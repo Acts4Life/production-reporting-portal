@@ -27,7 +27,7 @@ def report():
 class ServerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.store = portal.Store(self.temp.name, portal.ROOT / 'data/config.example.json')
+        self.store = portal.Store(self.temp.name, portal.ROOT / 'tests/fixtures/config.legacy.json')
 
     def tearDown(self):
         self.temp.cleanup()
@@ -37,7 +37,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(saved['downtime']['durationMinutes'], 30)
         self.assertTrue(saved['downtime']['crossesMidnight'])
         self.assertEqual(saved['description'], 'Fictional pilot test.')
-        reopened = portal.Store(self.temp.name, portal.ROOT / 'data/config.example.json')
+        reopened = portal.Store(self.temp.name, portal.ROOT / 'tests/fixtures/config.legacy.json')
         backup = reopened.backup(Path(self.temp.name) / 'backup.sqlite3')
         with closing(sqlite3.connect(backup)) as db:
             self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0], 'ok')
@@ -171,7 +171,7 @@ class ServerTests(unittest.TestCase):
         configure = str(portal.ROOT / 'deploy/configure.sh')
         template_source = Path(self.temp.name) / 'template-source'
         (template_source / 'data').mkdir(parents=True)
-        __import__('shutil').copy2(portal.ROOT / 'data/config.example.json', template_source / 'data/config.example.json')
+        __import__('shutil').copy2(portal.ROOT / 'tests/fixtures/config.legacy.json', template_source / 'data/config.example.json')
         __import__('shutil').copytree(portal.ROOT / 'server', template_source / 'server')
         subprocess.run(['sh', configure, str(template_source), str(target)], check=True, capture_output=True)
         destination = target / 'data/config.json'
@@ -205,7 +205,7 @@ class ServerTests(unittest.TestCase):
             db.execute('INSERT INTO reports VALUES (?, ?, ?)', (legacy['reportId'], legacy['createdAt'], json.dumps(legacy)))
         output = Path(self.temp.name) / 'export.csv'
         subprocess.run([__import__('sys').executable, str(portal.ROOT / 'server/portal.py'), 'export',
-                        '--config', str(portal.ROOT / 'data/config.example.json'), '--data', self.temp.name,
+                        '--config', str(portal.ROOT / 'tests/fixtures/config.legacy.json'), '--data', self.temp.name,
                         '--output', str(output)], check=True, capture_output=True)
         with output.open(encoding='utf-8-sig', newline='') as source:
             rows = list(__import__('csv').DictReader(source))

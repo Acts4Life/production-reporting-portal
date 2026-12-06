@@ -29,11 +29,12 @@
         <fieldset class="field"><legend data-i18n="productionLine">Production line</legend><div id="line-buttons" class="line-grid" role="group" aria-label="Production line" data-i18n-aria="productionLine"></div><p id="line-error" class="field-error" data-i18n="lineRequired" hidden>Select a production line.</p></fieldset>
         <div class="two-columns">
           <div class="field"><label for="machine" data-i18n="machine">Machine</label><select id="machine" name="machine" lang="en" required disabled><option value="">Select a line first</option></select></div>
-          <div class="field"><label for="part" data-i18n="part">Part</label><select id="part" name="part" lang="en" required disabled><option value="">Select a machine first</option></select></div>
+          <div class="field"><label for="problem" data-i18n="problem">Problem Type</label><select id="problem" name="problem" lang="en" required disabled><option value="">Select a machine first</option></select></div>
+          <div class="field"><label for="component" data-i18n="component">Component</label><select id="component" name="component" lang="en" required disabled><option value="">Select a problem type first</option></select></div>
+          <div class="field"><label for="part" data-i18n="part">Part</label><select id="part" name="part" lang="en" required disabled><option value="">Select a component first</option></select></div>
         </div>
       </section>
       <section class="card" aria-label="Downtime" data-i18n-aria="downtime">
-        <div class="field"><label for="problem" data-i18n="problem">Problem category</label><select id="problem" name="problem" lang="en" required><option value="">Select a problem category</option></select></div>
         <div class="time-columns">
           <div class="field">
             <label for="start" data-i18n="start">Start</label>

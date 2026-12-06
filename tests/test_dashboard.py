@@ -19,7 +19,7 @@ spec.loader.exec_module(portal)
 class DashboardTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.store = portal.Store(self.temp.name, ROOT/'data/config.example.json')
+        self.store = portal.Store(self.temp.name, ROOT/'tests/fixtures/config.legacy.json')
 
     def tearDown(self):
         self.temp.cleanup()
@@ -48,7 +48,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(saved['ticketNumber'],'PR-000001')
         self.assertEqual(saved['incidentDate'],'2026-12-01')
         self.assertEqual(self.store.save(raw),saved)
-        reopened = portal.Store(self.temp.name, ROOT/'data/config.example.json')
+        reopened = portal.Store(self.temp.name, ROOT/'tests/fixtures/config.legacy.json')
         self.assertEqual(reopened.save(raw),saved)
         _, second = self.save()
         self.assertEqual(second['ticketNumber'],'PR-000002')
@@ -99,7 +99,7 @@ class DashboardTests(unittest.TestCase):
         with self.store.connect() as db:
             db.execute('UPDATE reports SET payload=? WHERE id=?',(original,saved['reportId']))
             db.execute('DELETE FROM ticket_numbers')
-        reopened = portal.Store(self.temp.name, ROOT/'data/config.example.json')
+        reopened = portal.Store(self.temp.name, ROOT/'tests/fixtures/config.legacy.json')
         result = reopened.dashboard({'from':['2026-12-01'],'to':['2026-12-02']})
         self.assertEqual(result['total'],1)
         self.assertTrue(result['reports'][0]['ticketNumber'].startswith('PR-'))

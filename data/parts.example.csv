@@ -1,0 +1,9 @@
+line_id,line_name,machine_id,machine_name,problem_type_id,problem_type_name,component_id,component_name,part_id,part_name,active
+line-01,Line 1,demo-l01-m1,Demo Feeder 01,mechanical,Mechanical issue,drive,Drive assembly,DEMO-L01-M1-P1,DEMO-0111 · Sample Alpha,true
+line-01,Line 1,demo-l01-m1,Demo Feeder 01,mechanical,Mechanical issue,drive,Drive assembly,DEMO-L01-M1-P2,DEMO-0112 · Sample Beta,true
+line-01,Line 1,demo-l01-m1,Demo Feeder 01,mechanical,Mechanical issue,feed,Feed assembly,demo-l01-m1-mechanical-feed-p1,DEMO Guide roller,true
+line-01,Line 1,demo-l01-m1,Demo Feeder 01,mechanical,Mechanical issue,feed,Feed assembly,demo-l01-m1-mechanical-feed-p2,DEMO Feed wheel,true
+line-01,Line 1,demo-l01-m1,Demo Feeder 01,electrical,Electrical issue,control,Control cabinet,demo-l01-m1-electrical-control-p1,DEMO Control relay,true
+line-01,Line 1,demo-l01-m1,Demo Feeder 01,electrical,Electrical issue,control,Control cabinet,demo-l01-m1-electrical-control-p2,DEMO Terminal block,true
+line-01,Line 1,demo-l01-m1,Demo Feeder 01,electrical,Electrical issue,sensors,Sensors,demo-l01-m1-electrical-sensors-p1,DEMO Proximity sensor,true
+line-01,Line 1,demo-l01-m1,Demo Feeder 01,electrical,Electrical issue,sensors,Sensors,demo-l01-m1-electrical-sensors-p2,DEMO Limit switch,true

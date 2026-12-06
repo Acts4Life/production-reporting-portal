@@ -28,7 +28,7 @@
       <div class="field"><label for="to" data-i18n="toDate">To</label><input id="to" type="date" lang="en" required></div>
       <div class="field"><label for="line-filter" data-i18n="productionLine">Production line</label><select id="line-filter" lang="en"></select></div>
       <div class="field"><label for="machine-filter" data-i18n="machine">Machine</label><select id="machine-filter" lang="en" disabled></select></div>
-      <div class="field"><label for="problem-filter" data-i18n="problem">Problem category</label><select id="problem-filter" lang="en"></select></div>
+      <div class="field"><label for="problem-filter" data-i18n="problem">Problem Type</label><select id="problem-filter" lang="en"></select></div>
       <button type="submit" class="primary" data-i18n="applyFilters">Apply</button>
     </form>
     <p id="dashboard-status" role="status" data-i18n="loading">Loading…</p>
@@ -41,7 +41,7 @@
       <section class="chart-card"><h3 data-i18n="machineChartTitle">Machine downtime by equipment</h3><div id="machine-chart"></div></section>
       <section class="chart-card"><h3 data-i18n="problemChartTitle">Reported duration by category</h3><div id="problem-chart"></div></section>
     </div>
-    <section class="report-list"><h3 data-i18n="reports">Reports</h3><p class="metric-note" data-i18n="periodNote">Downtime totals cover the selected period. Report details show the full event.</p><div class="table-scroll"><table><thead><tr><th data-i18n="ticket">Ticket</th><th data-i18n="eventDate">Date</th><th data-i18n="employee">Employee</th><th data-i18n="productionLine">Production line</th><th data-i18n="machine">Machine</th><th data-i18n="problem">Problem category</th><th data-i18n="durationLabel">Duration</th></tr></thead><tbody id="report-rows"></tbody></table></div><p id="empty-state" data-i18n="emptyData" hidden>No reports in this period.</p><div class="pagination"><button id="previous" class="secondary" type="button" data-i18n="previous">Previous</button><span id="page-count" aria-live="polite"></span><button id="next" class="secondary" type="button" data-i18n="next">Next</button></div></section>
+    <section class="report-list"><h3 data-i18n="reports">Reports</h3><p class="metric-note" data-i18n="periodNote">Downtime totals cover the selected period. Report details show the full event.</p><div class="table-scroll"><table><thead><tr><th data-i18n="ticket">Ticket</th><th data-i18n="eventDate">Date</th><th data-i18n="employee">Employee</th><th data-i18n="productionLine">Production line</th><th data-i18n="machine">Machine</th><th data-i18n="problem">Problem Type</th><th data-i18n="durationLabel">Duration</th></tr></thead><tbody id="report-rows"></tbody></table></div><p id="empty-state" data-i18n="emptyData" hidden>No reports in this period.</p><div class="pagination"><button id="previous" class="secondary" type="button" data-i18n="previous">Previous</button><span id="page-count" aria-live="polite"></span><button id="next" class="secondary" type="button" data-i18n="next">Next</button></div></section>
     <dialog id="report-dialog"><div class="dialog-heading"><h2 id="detail-title"></h2><button id="close-dialog" class="secondary" type="button" data-i18n="close">Close</button></div><dl id="detail-summary"></dl><label data-i18n="description">Description</label><p id="detail-description" lang="en"></p><details><summary data-i18n="viewJson">View report JSON</summary><pre id="detail-json" lang="en"></pre></details></dialog>
   </main>
 

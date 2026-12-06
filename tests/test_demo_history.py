@@ -8,7 +8,7 @@ from demo_history import build_history, seed_history
 
 class DemoHistoryTests(unittest.TestCase):
     def test_history_uses_config_relationships_dates_and_deterministic_ids(self):
-        config=json.loads((ROOT/'data/config.example.json').read_text())
+        config=json.loads((ROOT/'tests/fixtures/config.legacy.json').read_text())
         config['employees']=config['employees'][:1]
         config['lines']=config['lines'][:1]
         config['lines'][0]['machines']=config['lines'][0]['machines'][:1]
@@ -30,7 +30,7 @@ class DemoHistoryTests(unittest.TestCase):
 
     def test_seed_is_atomic_idempotent_and_preserves_existing_reports(self):
         with tempfile.TemporaryDirectory() as temp:
-            store=portal.Store(temp,ROOT/'data/config.example.json')
+            store=portal.Store(temp,ROOT/'tests/fixtures/config.legacy.json')
             raw=build_history(store.config,2026)[0]
             raw['reportId']='11111111-1111-4111-8111-111111111111'
             raw['description']='Existing fictional report: preserve exactly.'

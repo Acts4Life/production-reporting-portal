@@ -85,7 +85,7 @@ function showDetails(report, open = true) {
   byId('detail-title').textContent = report.ticketNumber;
   const summary = byId('detail-summary');
   summary.replaceChildren();
-  const pairs = [[t('employee'), report.employee.name], [t('productionLine'), report.line.name], [t('machine'), report.machine.name], [t('part'), report.part.name], [t('problem'), report.problem.name], [t('start'), report.eventStart.replace('T', ' ')], [t('end'), report.eventEnd.replace('T', ' ')], [t('durationLabel'), t('hoursText', { hours: hours(report.downtime.durationMinutes) })]];
+  const pairs = [[t('employee'), report.employee.name], [t('productionLine'), report.line.name], [t('machine'), report.machine.name], [t('problem'), report.problem.name], [t('component'), report.component?.name || t('notRecorded')], [t('part'), report.part.name], [t('start'), report.eventStart.replace('T', ' ')], [t('end'), report.eventEnd.replace('T', ' ')], [t('durationLabel'), t('hoursText', { hours: hours(report.downtime.durationMinutes) })]];
   if (report.dateBasis === 'submission') pairs.push([t('dateBasis'), t('dateBasedOnSubmission')]);
   for (const [label, value] of pairs) summary.append(node('dt', label), node('dd', value));
   byId('detail-description').textContent = report.description;

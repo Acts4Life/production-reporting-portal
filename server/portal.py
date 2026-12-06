@@ -16,13 +16,13 @@ import sqlite3
 import uuid
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from configuration import validate_config
+from configuration import validate_config, problem_types_for_machine
 from reporting import dashboard
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_VERSION = '0.5.1-demo'
+APP_VERSION = '0.6.0-demo'
 ASSETS = {'/': ('index.html', 'text/html; charset=utf-8'),
           '/index.html': ('index.html', 'text/html; charset=utf-8'),
           '/css/styles.css': ('css/styles.css', 'text/css'),
@@ -65,7 +65,7 @@ class Store:
             db.close()
 
     def normalize(self, raw):
-        if not isinstance(raw, dict) or raw.get('schemaVersion') != '1.0' or raw.get('mode') != 'server-pilot':
+        if not isinstance(raw, dict) or raw.get('schemaVersion') not in ('1.0', '2.0') or (self.config['schemaVersion'] == '2.0' and raw.get('schemaVersion') != '2.0') or raw.get('mode') != 'server-pilot':
             raise ValueError('Unsupported report format.')
         report_id = str(uuid.UUID(str(raw['reportId'])))
         if any(not isinstance(raw.get(key), dict) for key in ['employee', 'line', 'machine', 'part', 'problem', 'downtime']):
@@ -78,8 +78,14 @@ class Store:
         employee = choose(self.config['employees'], raw['employee'])
         line = choose(self.config['lines'], raw['line'])
         machine = choose(line['machines'], raw['machine'])
-        part = choose(machine['parts'], raw['part'])
         problem = choose(self.config['problems'], raw['problem'])
+        component = None
+        if raw['schemaVersion'] == '2.0':
+            branch = choose(problem_types_for_machine(machine, self.config), raw['problem'])
+            component = choose(branch['components'], raw['component'])
+            part = choose(component['parts'], raw['part'])
+        else:
+            part = choose(machine['parts'], raw['part'])
         start, end = raw['downtime']['start'], raw['downtime']['end']
         if any(not isinstance(t, str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):(?:00|15|30|45)', t) for t in (start, end)):
             raise ValueError('Choose times in 15-minute increments.')
@@ -108,29 +114,48 @@ class Store:
         description = raw['description']
         if not isinstance(description, str) or not 1 <= len(description.strip()) <= 2000:
             raise ValueError('Enter a description of 1 to 2,000 characters.')
-        report = {'schemaVersion': '1.0', 'reportId': report_id, 'mode': 'server-pilot',
+        report = {'schemaVersion': raw['schemaVersion'], 'reportId': report_id, 'mode': 'server-pilot',
                   'description': description.strip(),
                   'downtime': {'start': start, 'end': end, 'durationMinutes': duration,
                                'startDate': start_date, 'endDate': end_date,
                                'durationHours': duration / 60, 'durationDays': duration / 1440,
                                'crossesMidnight': crosses_midnight, 'multiDay': multi_day}}
-        for key, value in [('employee', employee), ('line', line), ('machine', machine), ('part', part), ('problem', problem)]:
+        selections = [('employee', employee), ('line', line), ('machine', machine), ('problem', problem)]
+        if component is not None:
+            selections.append(('component', component))
+        for key, value in selections + [('part', part)]:
             report[key] = {'id': value['id'], 'name': value['name']}
         return report
 
     def save(self, raw):
-        report = self.normalize(raw)
+        # Retries use the original saved selection IDs, even after catalog changes.
+        def signature(value):
+            if not isinstance(value, dict) or value.get('schemaVersion') not in ('1.0', '2.0') or value.get('mode') != 'server-pilot':
+                raise ValueError('Unsupported report format.')
+            fields = ['employee', 'line', 'machine', 'problem']
+            if value['schemaVersion'] == '2.0':
+                fields.append('component')
+            fields.append('part')
+            selected = tuple(value[key]['id'] for key in fields)
+            downtime = value['downtime']
+            description = value['description']
+            if not isinstance(description, str) or not 1 <= len(description.strip()) <= 2000:
+                raise ValueError('Enter a description of 1 to 2,000 characters.')
+            return (value['schemaVersion'], selected, downtime['start'], downtime['end'],
+                    downtime.get('startDate', ''), downtime.get('endDate', ''), description.strip())
+
+        requested = signature(raw)
+        report_id = str(uuid.UUID(str(raw['reportId'])))
         with self.connect() as db:
             # Take the write lock before checking the ID, making concurrent retries safe.
             db.execute('BEGIN IMMEDIATE')
-            existing = db.execute('SELECT payload FROM reports WHERE id=?', (report['reportId'],)).fetchone()
+            existing = db.execute('SELECT payload FROM reports WHERE id=?', (report_id,)).fetchone()
             if existing:
                 saved = json.loads(existing[0])
-                # Normalize legacy undated payloads in memory, without rewriting stored records.
-                comparable = self.normalize(saved)
-                if comparable != report:
+                if signature(saved) != requested:
                     raise FileExistsError('This report ID has already been saved with different contents.')
                 return saved
+            report = self.normalize(raw)
             report['createdAt'] = now()
             report['incidentDate'] = report['downtime'].get('startDate') or report['downtime'].get('endDate') or dt.date.today().isoformat()
             number = db.execute('INSERT INTO ticket_numbers (report_id) VALUES (?)', (report['reportId'],)).lastrowid
@@ -258,10 +283,10 @@ def main():
             parser.error('--output is required')
         with store.connect() as db, open(args.output, 'x', newline='', encoding='utf-8-sig') as output:
             writer = csv.writer(output)
-            writer.writerow(['Report ID', 'Saved UTC', 'Employee', 'Line', 'Machine', 'Part', 'Problem', 'Start', 'End', 'Start date', 'End date', 'Minutes', 'Hours', 'Days', 'Description'])
+            writer.writerow(['Report ID', 'Saved UTC', 'Employee', 'Line', 'Machine', 'Problem Type', 'Component', 'Part', 'Start', 'End', 'Start date', 'End date', 'Minutes', 'Hours', 'Days', 'Description'])
             for (payload,) in db.execute('SELECT payload FROM reports ORDER BY created'):
                 r = json.loads(payload)
-                row = [r['reportId'], r['createdAt'], *[r[k]['name'] for k in ['employee', 'line', 'machine', 'part', 'problem']],
+                row = [r['reportId'], r['createdAt'], *[r[k]['name'] for k in ['employee', 'line', 'machine', 'problem']], r.get('component', {}).get('name', ''), r['part']['name'],
                        r['downtime']['start'], r['downtime']['end'], r['downtime'].get('startDate', ''), r['downtime'].get('endDate', ''),
                        r['downtime']['durationMinutes'], r['downtime']['durationHours'], r['downtime'].get('durationDays', r['downtime']['durationMinutes'] / 1440), r['description']]
                 writer.writerow(["'" + v if isinstance(v, str) and v.lstrip().startswith(('=', '+', '-', '@')) else v for v in row])
