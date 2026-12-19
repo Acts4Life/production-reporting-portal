@@ -5,3 +5,30 @@
 
 /* Keep dates readable while the report table scrolls within its card on phones. */
 td:nth-child(2),td:nth-child(7){white-space:nowrap}
+
+.handoff { max-width:1120px; }
+.handoff .dashboard-heading { margin-top:6px; }
+.handoff #period-range { margin:4px 0 0; color:#476754; }
+.handoff #status { color:#52655a; font-size:14px; }
+.handoff .metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.handoff-columns { display:grid; grid-template-columns:minmax(0,2fr) minmax(210px,1fr); gap:16px; align-items:start; }
+.handoff .people { grid-column:2; grid-row:1; background:#f5f8f6; }
+.handoff .incidents { grid-column:1; grid-row:1; }
+.handoff ul,.handoff ol { padding:0; margin:0; list-style:none; }
+.handoff li { overflow-wrap:anywhere; }
+.people li { display:flex; gap:12px; justify-content:space-between; padding:8px 0; border-top:1px solid var(--border); }
+.people strong { font-variant-numeric:tabular-nums; }
+.incidents li { padding:16px 0; border-top:1px solid var(--border); }
+.incidents li:last-child { padding-bottom:0; }
+.incidents h4 { margin:6px 0 2px; font-size:18px; }
+.event-time,.equipment-path,.report-credit { margin:0; color:#4c6255; font-size:14px; line-height:1.5; }
+.event-time { color:#28577f; font-weight:600; }
+.event-note { margin:10px 0; white-space:pre-wrap; line-height:1.5; }
+.handoff #empty { background:#f5f8f6; }
+@media(max-width:740px) {
+  .handoff-columns { display:flex; flex-direction:column; }
+  .handoff-columns section { width:100%; }
+  .handoff .metrics { gap:6px; }
+  .handoff .metric { padding:10px; }
+  .handoff .metric strong { font-size:21px; }
+}

@@ -53,6 +53,31 @@ class DashboardTests(unittest.TestCase):
         _, second = self.save()
         self.assertEqual(second['ticketNumber'],'PR-000002')
 
+    def test_handoff_uses_plant_calendar_days_across_year_and_includes_overnight(self):
+        self.save(first='2026-12-31', last='2027-01-01')
+        self.save(start='08:00', end='08:00', first='2027-01-01', last='2027-01-01',
+                  employee={'id': self.store.config['employees'][1]['id']})
+        self.save(first='2027-01-02', last='2027-01-03')
+        with self.store.connect() as db:
+            rows = db.execute('SELECT t.number,r.payload FROM reports r JOIN ticket_numbers t ON t.report_id=r.id').fetchall()
+        def summary(preset, day, offset=0):
+            return portal.dashboard(rows, self.store.config, {'period':[preset], 'limit':['1'], 'offset':[str(offset)]}, today=day)
+        friday = dt.date(2027, 1, 1)
+        today = summary('today', friday, 1)
+        self.assertEqual(today['period'], {'from':'2027-01-01', 'to':'2027-01-01'})
+        self.assertEqual((today['total'], len(today['reports']), today['summary']['machineMinutes']), (2, 1, 60))
+        self.assertEqual([person['tickets'] for person in today['reporters']], [1, 1])
+        week = summary('week', friday)
+        self.assertEqual(week['period'], {'from':'2026-12-28', 'to':'2027-01-01'})
+        self.assertEqual((week['total'], week['summary']['machineMinutes']), (2, 120))
+        sunday = summary('week', dt.date(2027, 1, 3))
+        self.assertEqual(sorted(person['tickets'] for person in sunday['reporters']), [1, 2])
+        monday = summary('week', dt.date(2027, 1, 4))
+        self.assertEqual(monday['period'], {'from':'2027-01-04', 'to':'2027-01-04'})
+        self.assertEqual((monday['total'], monday['reporters']), (0, []))
+        with self.assertRaises(ValueError):
+            self.query(period='today')
+
     def test_daily_split_clipping_overlap_and_filters_reconcile(self):
         self.save()
         self.save(start='23:30',end='00:30')
@@ -122,7 +147,7 @@ class DashboardTests(unittest.TestCase):
         thread = threading.Thread(target=server.serve_forever,daemon=True); thread.start()
         base = f'http://127.0.0.1:{server.server_port}'
         try:
-            for path in ['/leadership','/js/dashboard.js','/css/dashboard.css']:
+            for path in ['/leadership','/today','/this-week','/js/handoff.js','/js/dashboard.js','/css/dashboard.css']:
                 with urllib.request.urlopen(base+path) as response: self.assertEqual(response.status,200)
             with urllib.request.urlopen(base+'/supervisor') as response:
                 self.assertEqual(response.url,base+'/leadership')

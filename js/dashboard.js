@@ -1,9 +1,9 @@
-import { translate } from './i18n.js';
+import { translate, pageLanguage, setNavigationLanguage } from './i18n.js';
 import { validateConfig } from './submission.js';
 
 const byId = id => document.getElementById(id);
 const form = byId('filters');
-let locale = 'en', config, current, detail, offset = 0, requestNumber = 0;
+let locale = pageLanguage(), config, current, detail, offset = 0, requestNumber = 0;
 const t = (key, values) => translate(locale, key, values);
 const hours = value => (value / 60).toFixed(2);
 
@@ -14,6 +14,7 @@ function node(tag, text, className) {
   return result;
 }
 function setLanguage() {
+  setNavigationLanguage(locale);
   document.documentElement.lang = locale;
   document.title = `${t('navLeadership')} · ${t('portalTitle')}`;
   for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = t(element.dataset.i18n);

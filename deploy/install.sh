@@ -21,7 +21,7 @@ done
 sh deploy/configure.sh "$PWD" /opt/production-reporting-portal
 systemctl stop portal.service 2>/dev/null || true
 # Config validation and seeding happen before stopping the running service.
-for path in index.html leadership.html css js server; do
+for path in index.html leadership.html handoff.html css js server; do
     cp -R "$path" /opt/production-reporting-portal/
 done
 # The previous application was backed up above; retire its removed page.

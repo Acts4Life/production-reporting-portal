@@ -75,6 +75,12 @@ export const messages = {
     "durationSummary": "{minutes} minutes / {hours} hours{overnight}",
     "navReport": "Report",
     "navLeadership": "Leadership",
+    "navToday": "Today",
+    "navWeek": "This Week",
+    "reportsByEmployee": "Tickets by employee",
+    "latestIncidents": "Latest incidents",
+    "reportedBy": "Reported by {name}",
+    "handoffFailed": "Could not update this view. Select Refresh to try again.",
     "ticket": "Ticket",
     "refresh": "Refresh",
     "fromDate": "From",
@@ -185,6 +191,12 @@ export const messages = {
     "durationSummary": "{minutes} minuti / {hours} ore{overnight}",
     "navReport": "Segnalazione",
     "navLeadership": "Direzione",
+    "navToday": "Oggi",
+    "navWeek": "Questa settimana",
+    "reportsByEmployee": "Segnalazioni per dipendente",
+    "latestIncidents": "Ultimi eventi",
+    "reportedBy": "Segnalato da {name}",
+    "handoffFailed": "Aggiornamento non riuscito. Premi Aggiorna per riprovare.",
     "ticket": "Ticket",
     "refresh": "Aggiorna",
     "fromDate": "Dal",
@@ -295,6 +307,12 @@ export const messages = {
     "durationSummary": "{minutes} minutos / {hours} horas{overnight}",
     "navReport": "Informe",
     "navLeadership": "Dirección",
+    "navToday": "Hoy",
+    "navWeek": "Esta semana",
+    "reportsByEmployee": "Informes por empleado",
+    "latestIncidents": "Incidencias recientes",
+    "reportedBy": "Registrado por {name}",
+    "handoffFailed": "No se pudo actualizar la vista. Pulsa Actualizar para volver a intentarlo.",
     "ticket": "Ticket",
     "refresh": "Actualizar",
     "fromDate": "Desde",
@@ -340,4 +358,15 @@ export function translate(locale, key, values = {}) {
 export function errorKey(error) {
   const known = ['timeError', 'dateFormatError', 'dateCalendarError', 'rangeError', 'reportFieldsError', 'dateInputError'];
   return known.find(key => messages.en[key] === error?.message) || 'submitFailed';
+}
+
+export function pageLanguage() {
+  const requested = new URLSearchParams(location.search).get('lang');
+  return ['it', 'es'].includes(requested) ? requested : 'en';
+}
+
+export function setNavigationLanguage(locale) {
+  for (const link of document.querySelectorAll('#portal-nav a')) {
+    link.search = locale === 'en' ? '' : '?lang=' + locale;
+  }
 }

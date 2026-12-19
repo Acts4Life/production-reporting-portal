@@ -1,5 +1,5 @@
 import { calculateDowntime, buildReport, submitReport, validateConfig, problemTypesForMachine } from './submission.js';
-import { translate, errorKey } from './i18n.js';
+import { translate, errorKey, pageLanguage, setNavigationLanguage } from './i18n.js';
 
 const byId = id => document.getElementById(id);
 const form = byId('report-form');
@@ -17,7 +17,7 @@ let selectedLine = '';
 let submitting = false;
 let pendingReport;
 let sendReport = submitReport;
-let locale = 'en';
+let locale = pageLanguage();
 let pilotMode = false;
 let activeErrorKey;
 let lastReport;
@@ -36,6 +36,7 @@ function renderDateButtons() {
 }
 
 function renderLanguage() {
+  setNavigationLanguage(locale);
   document.documentElement.lang = locale;
   document.title = t('portalTitle');
   for (const element of document.querySelectorAll('[data-i18n]')) {

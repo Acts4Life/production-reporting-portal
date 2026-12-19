@@ -48,12 +48,19 @@ def dashboard(rows, config, query, today=None):
         if len(values) != 1:
             raise ValueError('Use each filter once.')
         return values[0]
-    # Include the two previous months so the demo opens with its historical data.
-    default_start = today.replace(day=1)
-    for _ in range(2):
-        default_start = (default_start - dt.timedelta(days=1)).replace(day=1)
-    first_day = parse_day(one('from', default_start.isoformat()))
-    last_day = parse_day(one('to', today.isoformat()))
+    period = one('period')
+    if period:
+        if period not in ('today', 'week') or 'from' in query or 'to' in query:
+            raise ValueError('Choose a preset or an explicit date range.')
+        first_day = today if period == 'today' else today - dt.timedelta(days=today.weekday())
+        last_day = today
+    else:
+        # Leadership opens with two previous months of historical data.
+        default_start = today.replace(day=1)
+        for _ in range(2):
+            default_start = (default_start - dt.timedelta(days=1)).replace(day=1)
+        first_day = parse_day(one('from', default_start.isoformat()))
+        last_day = parse_day(one('to', today.isoformat()))
     if first_day > last_day or (last_day - first_day).days > 366:
         raise ValueError('Choose a period of at most 367 days, with the end after the start.')
     window_start = dt.datetime.combine(first_day, dt.time())
@@ -120,7 +127,7 @@ def dashboard(rows, config, query, today=None):
     records.sort(key=lambda report: (report['eventStart'], report['createdAt'], report['ticketNumber']), reverse=True)
     def ranked(values, label):
         return [{'name': label(key), 'minutes': value} for key, value in sorted(values.items(), key=lambda item: (-item[1], str(item[0])))]
-    return {
+    result = {
         'summary': {'reports': len(records), 'machineMinutes': machine_minutes, 'reportedMinutes': reported_minutes,
                     'machines': len(groups), 'averageMinutes': reported_minutes / len(records) if records else 0,
                     'overlapReports': overlaps},
@@ -132,3 +139,11 @@ def dashboard(rows, config, query, today=None):
         'period': {'from': first_day.isoformat(), 'to': last_day.isoformat()},
         'generatedAt': dt.datetime.now(dt.timezone.utc).isoformat().replace('+00:00', 'Z')
     }
+    if period:
+        reporters = {}
+        for report in records:
+            employee = report['employee']
+            person = reporters.setdefault(employee['id'], {**employee, 'tickets': 0})
+            person['tickets'] += 1
+        result['reporters'] = sorted(reporters.values(), key=lambda person: (person['name'].casefold(), person['id']))
+    return result

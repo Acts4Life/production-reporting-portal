@@ -1,4 +1,4 @@
-# Production Reporting Portal v0.6.0 demo
+# Production Reporting Portal v0.7.0 demo
 
 A production-reporting demo built with HTML, CSS and vanilla JavaScript, with an optional Python/SQLite backend for saved tickets and a leadership dashboard. No build step, npm runtime dependencies or external service is required. Names and equipment are fictional. The static preview simulates submissions; the Python pilot saves reports centrally.
 
@@ -6,7 +6,9 @@ The source repository [Acts4Life/production-reporting-portal](https://github.com
 
 ## Architecture and visual guides
 
-### Current native application - v0.6.0
+The live pilot has two shift handoff tabs. **Today** (`/today`) shows incidents that touch the server’s local calendar day. **This Week** (`/this-week`) runs from Monday through today. Both show the latest incidents first, ticket counts by employee, affected machines and machine downtime within the period. Each employee’s count covers all result pages. Overnight events appear in each period they touch.
+
+### Native reporting architecture introduced in v0.6.0
 
 The current application runs directly with Python and SQLite. The form follows **Machine → Problem Type → Component → Part**, after Employee and Production line. The two pictures below describe the implemented reporting and leadership flow. Open a picture to view it at full resolution.
 
@@ -68,7 +70,7 @@ The scheduled CSV watcher/importer remains planned. A future importer will valid
 
 ## Saved reporting and dashboards
 
-Run the Python pilot to save reports and serve two pages: `/` for reporting and `/leadership` for downtime charts, filtered ticket history and details. The retired `/supervisor` address redirects to leadership. The current dashboards are read-only fictional-data demos for a trusted LAN. Authentication, supervisor corrections/notes and active repair assignments remain planned follow-ups.
+Run the Python pilot to save reports at `/`, review shift handoffs at `/today` and `/this-week`, and explore downtime charts and filtered ticket history at `/leadership`. The handoff pages refresh every minute while visible and have a manual Refresh button. The retired `/supervisor` address redirects to Leadership. The dashboards are read-only fictional-data demos for a trusted LAN.
 
 The server assigns stable ticket numbers and preserves old report payloads. Dashboard filters cover date, line, machine and category. Downtime totals merge overlapping intervals per machine and split multi-day stops across calendar days; category charts show summed reported duration. The period limits are inclusive calendar dates and a maximum of 367 days. Old undated reports use their submission date, which is identified in ticket details. The configured server timezone applies to those defaults. Leadership opens from the first day of the month two months ago through today, refreshes every 30 seconds while visible and provides manual refresh.
 

@@ -22,13 +22,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_VERSION = '0.6.0-demo'
+APP_VERSION = '0.7.0-demo'
 ASSETS = {'/': ('index.html', 'text/html; charset=utf-8'),
           '/index.html': ('index.html', 'text/html; charset=utf-8'),
           '/css/styles.css': ('css/styles.css', 'text/css'),
           '/js/app.js': ('js/app.js', 'text/javascript'),
           '/js/i18n.js': ('js/i18n.js', 'text/javascript'),
           '/leadership': ('leadership.html', 'text/html; charset=utf-8'),
+          '/today': ('handoff.html', 'text/html; charset=utf-8'),
+          '/this-week': ('handoff.html', 'text/html; charset=utf-8'),
+          '/js/handoff.js': ('js/handoff.js', 'text/javascript'),
           '/js/dashboard.js': ('js/dashboard.js', 'text/javascript'),
           '/css/dashboard.css': ('css/dashboard.css', 'text/css'),
           '/js/submission.js': ('js/submission.js', 'text/javascript'),

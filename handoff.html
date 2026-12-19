@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#185b42">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Production Reporting Portal</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script type="module" src="js/handoff.js"></script>
+</head>
+<body>
+<header class="site-header"><div class="header-inner">
+    <div class="portal-brand"><h1 data-i18n="portalTitle">Production Reporting Portal</h1><nav id="portal-nav" class="portal-nav" aria-label="Portal pages"><a href="/" data-page="report" data-i18n="navReport">Report</a><a href="/today" data-page="today" data-i18n="navToday">Today</a><a href="/this-week" data-page="this-week" data-i18n="navWeek">This Week</a><a href="/leadership" data-page="leadership" data-i18n="navLeadership">Leadership</a></nav></div>
+    <nav class="language-tabs" aria-label="Interface language" data-i18n-aria="interfaceLanguage">
+      <button type="button" data-locale="en" lang="en" aria-pressed="true"><svg class="flag" data-country="us" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><rect width="24" height="16" fill="white"/><rect y="0.000" width="24" height="1.231" fill="#b22234"/><rect y="2.462" width="24" height="1.231" fill="#b22234"/><rect y="4.923" width="24" height="1.231" fill="#b22234"/><rect y="7.385" width="24" height="1.231" fill="#b22234"/><rect y="9.846" width="24" height="1.231" fill="#b22234"/><rect y="12.308" width="24" height="1.231" fill="#b22234"/><rect y="14.769" width="24" height="1.231" fill="#b22234"/><rect width="10" height="8.6" fill="#3c3b6e"/><circle cx="2" cy="1.8" r=".38" fill="white"/><circle cx="5" cy="1.8" r=".38" fill="white"/><circle cx="8" cy="1.8" r=".38" fill="white"/><circle cx="2" cy="4.2" r=".38" fill="white"/><circle cx="5" cy="4.2" r=".38" fill="white"/><circle cx="8" cy="4.2" r=".38" fill="white"/><circle cx="2" cy="6.6" r=".38" fill="white"/><circle cx="5" cy="6.6" r=".38" fill="white"/><circle cx="8" cy="6.6" r=".38" fill="white"/></svg><span>English</span></button>
+      <button type="button" data-locale="it" lang="en" aria-pressed="false"><svg class="flag" data-country="it" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><rect width="24" height="16" fill="white"/><rect width="8" height="16" fill="#009246"/><rect x="16" width="8" height="16" fill="#ce2b37"/></svg><span>Italian</span></button>
+      <button type="button" data-locale="es" lang="en" aria-pressed="false"><svg class="flag" data-country="es" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><rect width="24" height="16" fill="#aa151b"/><rect y="4" width="24" height="8" fill="#f1bf00"/><path d="M7 6h3v4H7z" fill="#aa151b"/><path d="M7 6h3v1H7zM8 5h1v1H8z" fill="#c8a000"/></svg><span>Spanish</span></button>
+    </nav>
+  </div></header>
+  <main class="handoff">
+    <div class="dashboard-heading">
+      <div><h2 id="period-title"></h2><p id="period-range"></p></div>
+      <button class="secondary" id="refresh" type="button" data-i18n="refresh">Refresh</button>
+    </div>
+    <p class="notice" data-i18n="pilotNoticeBody">Fictional data. Reports are saved on the central server.</p>
+    <p id="failure" class="error-summary" role="alert" hidden></p>
+    <p id="status" role="status" data-i18n="loading">Loading…</p>
+    <div id="handoff-data" hidden>
+      <div class="metrics">
+        <div class="metric"><span data-i18n="reportCount">Reports</span><strong id="count"></strong></div>
+        <div class="metric"><span data-i18n="machineDowntime">Machine downtime</span><strong id="minutes"></strong></div>
+        <div class="metric"><span data-i18n="affectedMachines">Machines affected</span><strong id="machines"></strong></div>
+      </div>
+      <p id="empty" class="card" data-i18n="emptyData" hidden>No reports in this period.</p>
+      <div class="handoff-columns" id="activity">
+        <section class="report-list people">
+          <h3 data-i18n="reportsByEmployee">Tickets by employee</h3>
+          <ul id="people"></ul>
+        </section>
+        <section class="report-list incidents">
+          <h3 id="incidents-heading" tabindex="-1" data-i18n="latestIncidents">Latest incidents</h3>
+          <ol id="incidents"></ol>
+          <div class="pagination" id="paging">
+            <button id="previous" class="secondary" type="button" data-i18n="previous">Previous</button>
+            <span id="page-count"></span>
+            <button id="next" class="secondary" type="button" data-i18n="next">Next</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
