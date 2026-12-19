@@ -1,0 +1,542 @@
+[
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "a68b3fc1-fef1-599a-b146-59692ea4ece4",
+    "line": {
+      "id": "line-01"
+    },
+    "machine": {
+      "id": "demo-l01-m1"
+    },
+    "problem": {
+      "id": "material"
+    },
+    "component": {
+      "id": "infeed"
+    },
+    "part": {
+      "id": "demo-l01-m1-material-infeed-p1"
+    },
+    "employee": {
+      "id": "demo-employee-01"
+    },
+    "downtime": {
+      "start": "07:00",
+      "end": "07:30",
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-14"
+    },
+    "description": "Feed stopped twice on the first tote. The infeed guide was aligned and the next tote ran cleanly. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "d3e4ae48-46f8-5342-bab6-ceb9593fd20f",
+    "line": {
+      "id": "line-02"
+    },
+    "machine": {
+      "id": "demo-l02-m2"
+    },
+    "problem": {
+      "id": "changeover"
+    },
+    "component": {
+      "id": "tooling"
+    },
+    "part": {
+      "id": "demo-l02-m2-changeover-tooling-p1"
+    },
+    "employee": {
+      "id": "demo-employee-02"
+    },
+    "downtime": {
+      "start": "13:30",
+      "end": "14:15",
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-14"
+    },
+    "description": "The tool holder needed a second setup after the size change. First sample accepted at restart. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "adee4739-7824-5b00-a6f0-f499a76e25c2",
+    "line": {
+      "id": "line-03"
+    },
+    "machine": {
+      "id": "demo-l03-m1"
+    },
+    "problem": {
+      "id": "electrical"
+    },
+    "component": {
+      "id": "sensors"
+    },
+    "part": {
+      "id": "demo-l03-m1-electrical-sensors-p1"
+    },
+    "employee": {
+      "id": "demo-employee-03"
+    },
+    "downtime": {
+      "start": "05:45",
+      "end": "06:00",
+      "startDate": "2026-12-15",
+      "endDate": "2026-12-15"
+    },
+    "description": "The feeder missed a tray. The proximity sensor was cleaned and the following three trays registered. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "eab72438-5794-5029-a571-c5f7109d7c8d",
+    "line": {
+      "id": "line-01"
+    },
+    "machine": {
+      "id": "demo-l01-m2"
+    },
+    "problem": {
+      "id": "quality"
+    },
+    "component": {
+      "id": "inspection"
+    },
+    "part": {
+      "id": "demo-l01-m2-quality-inspection-p1"
+    },
+    "employee": {
+      "id": "demo-employee-04"
+    },
+    "downtime": {
+      "start": "14:15",
+      "end": "14:45",
+      "startDate": "2026-12-15",
+      "endDate": "2026-12-15"
+    },
+    "description": "Inspection flagged three samples in a row. The reference sample passed after the sensor was cleaned. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "d971d3e6-1cc3-5384-9e53-d01274d2415c",
+    "line": {
+      "id": "line-02"
+    },
+    "machine": {
+      "id": "demo-l02-m1"
+    },
+    "problem": {
+      "id": "mechanical"
+    },
+    "component": {
+      "id": "feed"
+    },
+    "part": {
+      "id": "demo-l02-m1-mechanical-feed-p1"
+    },
+    "employee": {
+      "id": "demo-employee-05"
+    },
+    "downtime": {
+      "start": "06:15",
+      "end": "07:00",
+      "startDate": "2026-12-16",
+      "endDate": "2026-12-16"
+    },
+    "description": "A guide roller dragged when the feeder warmed up. Roller replaced and the belt tracked straight on restart. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "3443b4da-aec7-5a9b-b46c-c7004497df08",
+    "line": {
+      "id": "line-01"
+    },
+    "machine": {
+      "id": "demo-l01-m1"
+    },
+    "problem": {
+      "id": "material"
+    },
+    "component": {
+      "id": "infeed"
+    },
+    "part": {
+      "id": "demo-l01-m1-material-infeed-p1"
+    },
+    "employee": {
+      "id": "demo-employee-01"
+    },
+    "downtime": {
+      "start": "16:00",
+      "end": "16:15",
+      "startDate": "2026-12-16",
+      "endDate": "2026-12-16"
+    },
+    "description": "A second tote caught at the infeed. Marked the tote for review and finished the run with a spare. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "ad627191-e867-520c-8ec2-871bb08818dc",
+    "line": {
+      "id": "line-03"
+    },
+    "machine": {
+      "id": "demo-l03-m2"
+    },
+    "problem": {
+      "id": "quality"
+    },
+    "component": {
+      "id": "calibration"
+    },
+    "part": {
+      "id": "demo-l03-m2-quality-calibration-p1"
+    },
+    "employee": {
+      "id": "demo-employee-06"
+    },
+    "downtime": {
+      "start": "08:00",
+      "end": "08:30",
+      "startDate": "2026-12-17",
+      "endDate": "2026-12-17"
+    },
+    "description": "Sample thickness drifted after startup. Adjustment checked against the reference sample before release. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "f07352a8-88bc-576a-bd59-c3a3e6f91d77",
+    "line": {
+      "id": "line-02"
+    },
+    "machine": {
+      "id": "demo-l02-m2"
+    },
+    "problem": {
+      "id": "electrical"
+    },
+    "component": {
+      "id": "control"
+    },
+    "part": {
+      "id": "demo-l02-m2-electrical-control-p1"
+    },
+    "employee": {
+      "id": "demo-employee-02"
+    },
+    "downtime": {
+      "start": "19:30",
+      "end": "20:15",
+      "startDate": "2026-12-17",
+      "endDate": "2026-12-17"
+    },
+    "description": "The control relay dropped out twice. Maintenance replaced it and recorded the original part number. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "9a570c20-2a82-5144-9204-943a170d1af7",
+    "line": {
+      "id": "line-01"
+    },
+    "machine": {
+      "id": "demo-l01-m1"
+    },
+    "problem": {
+      "id": "changeover"
+    },
+    "component": {
+      "id": "adjustment"
+    },
+    "part": {
+      "id": "demo-l01-m1-changeover-adjustment-p1"
+    },
+    "employee": {
+      "id": "demo-employee-05"
+    },
+    "downtime": {
+      "start": "06:30",
+      "end": "06:45",
+      "startDate": "2026-12-18",
+      "endDate": "2026-12-18"
+    },
+    "description": "The stop position needed adjustment for the shorter tray. First five trays fed evenly. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "b143cbe7-5e1a-58be-b123-025bf9da10e2",
+    "line": {
+      "id": "line-03"
+    },
+    "machine": {
+      "id": "demo-l03-m1"
+    },
+    "problem": {
+      "id": "material"
+    },
+    "component": {
+      "id": "transfer"
+    },
+    "part": {
+      "id": "demo-l03-m1-material-transfer-p1"
+    },
+    "employee": {
+      "id": "demo-employee-04"
+    },
+    "downtime": {
+      "start": "11:00",
+      "end": "11:30",
+      "startDate": "2026-12-18",
+      "endDate": "2026-12-18"
+    },
+    "description": "Two trays backed up at transfer. The transfer roller was cleaned and both trays moved through. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "866889e9-5c68-5d7d-93e7-21324b46d148",
+    "line": {
+      "id": "line-01"
+    },
+    "machine": {
+      "id": "demo-l01-m2"
+    },
+    "problem": {
+      "id": "mechanical"
+    },
+    "component": {
+      "id": "feed"
+    },
+    "part": {
+      "id": "demo-l01-m2-mechanical-feed-p1"
+    },
+    "employee": {
+      "id": "demo-employee-06"
+    },
+    "downtime": {
+      "start": "15:45",
+      "end": "16:30",
+      "startDate": "2026-12-18",
+      "endDate": "2026-12-18"
+    },
+    "description": "A guide roller left a line on the sample. The roller was replaced and the first batch was checked. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "e4fc5c75-6858-5d5e-87b8-34a14811ef8f",
+    "line": {
+      "id": "line-02"
+    },
+    "machine": {
+      "id": "demo-l02-m1"
+    },
+    "problem": {
+      "id": "electrical"
+    },
+    "component": {
+      "id": "sensors"
+    },
+    "part": {
+      "id": "demo-l02-m1-electrical-sensors-p1"
+    },
+    "employee": {
+      "id": "demo-employee-03"
+    },
+    "downtime": {
+      "start": "23:45",
+      "end": "00:30",
+      "startDate": "2026-12-18",
+      "endDate": "2026-12-19"
+    },
+    "description": "The night shift traced a missed count to the feeder sensor. Counts matched again at 00:30. Check the first tote after handoff. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "c5401421-bedb-592f-978c-08d3028abbee",
+    "line": {
+      "id": "line-01"
+    },
+    "machine": {
+      "id": "demo-l01-m1"
+    },
+    "problem": {
+      "id": "material"
+    },
+    "component": {
+      "id": "infeed"
+    },
+    "part": {
+      "id": "demo-l01-m1-material-infeed-p1"
+    },
+    "employee": {
+      "id": "demo-employee-01"
+    },
+    "downtime": {
+      "start": "05:45",
+      "end": "06:00",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-19"
+    },
+    "description": "A narrow tote caught at the infeed again. The tote was set aside. Watch for a repeat on the next delivery. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "03b7d913-6a18-504f-abc9-3ec809c71f04",
+    "line": {
+      "id": "line-02"
+    },
+    "machine": {
+      "id": "demo-l02-m2"
+    },
+    "problem": {
+      "id": "changeover"
+    },
+    "component": {
+      "id": "tooling"
+    },
+    "part": {
+      "id": "demo-l02-m2-changeover-tooling-p1"
+    },
+    "employee": {
+      "id": "demo-employee-02"
+    },
+    "downtime": {
+      "start": "07:15",
+      "end": "07:45",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-19"
+    },
+    "description": "Size change took an extra setup pass. Tool holder seated correctly and the first sample passed. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "dfc2de39-b6cd-58ea-9dcf-a071f2065c7a",
+    "line": {
+      "id": "line-03"
+    },
+    "machine": {
+      "id": "demo-l03-m1"
+    },
+    "problem": {
+      "id": "material"
+    },
+    "component": {
+      "id": "transfer"
+    },
+    "part": {
+      "id": "demo-l03-m1-material-transfer-p1"
+    },
+    "employee": {
+      "id": "demo-employee-04"
+    },
+    "downtime": {
+      "start": "08:45",
+      "end": "09:00",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-19"
+    },
+    "description": "A tray stalled at the transfer roller. Debris cleared and the next three trays moved through. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "85dcd24e-0348-56e1-a9b6-61d1561d5be2",
+    "line": {
+      "id": "line-02"
+    },
+    "machine": {
+      "id": "demo-l02-m1"
+    },
+    "problem": {
+      "id": "electrical"
+    },
+    "component": {
+      "id": "sensors"
+    },
+    "part": {
+      "id": "demo-l02-m1-electrical-sensors-p1"
+    },
+    "employee": {
+      "id": "demo-employee-03"
+    },
+    "downtime": {
+      "start": "10:00",
+      "end": "10:45",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-19"
+    },
+    "description": "The overnight sensor fault returned once. Maintenance changed the sensor and the next ten counts matched. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "a44c57a2-e77c-5d4c-9c02-860f1f77b397",
+    "line": {
+      "id": "line-03"
+    },
+    "machine": {
+      "id": "demo-l03-m2"
+    },
+    "problem": {
+      "id": "quality"
+    },
+    "component": {
+      "id": "inspection"
+    },
+    "part": {
+      "id": "demo-l03-m2-quality-inspection-p1"
+    },
+    "employee": {
+      "id": "demo-employee-02"
+    },
+    "downtime": {
+      "start": "12:15",
+      "end": "12:45",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-19"
+    },
+    "description": "Two samples were held for inspection. The reference check passed and production resumed at 12:45. (Demo)"
+  },
+  {
+    "schemaVersion": "2.0",
+    "mode": "server-pilot",
+    "reportId": "93dc0d34-e906-594d-9aac-c7996595c5b9",
+    "line": {
+      "id": "line-01"
+    },
+    "machine": {
+      "id": "demo-l01-m1"
+    },
+    "problem": {
+      "id": "material"
+    },
+    "component": {
+      "id": "infeed"
+    },
+    "part": {
+      "id": "demo-l01-m1-material-infeed-p1"
+    },
+    "employee": {
+      "id": "demo-employee-01"
+    },
+    "downtime": {
+      "start": "14:15",
+      "end": "14:30",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-19"
+    },
+    "description": "Second narrow tote caught at the same guide. Running again with standard totes. Incoming shift: note the tote size if it repeats. (Demo)"
+  }
+]

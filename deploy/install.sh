@@ -27,6 +27,7 @@ done
 # The previous application was backed up above; retire its removed page.
 rm -f /opt/production-reporting-portal/supervisor.html
 cp -p data/config.example.json /opt/production-reporting-portal/data/config.example.json
+cp -p data/handoff.example.json /opt/production-reporting-portal/data/handoff.example.json
 chown -R root:root /opt/production-reporting-portal
 chmod -R a+rX /opt/production-reporting-portal
 chown portal:portal /srv/portal-data

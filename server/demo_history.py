@@ -54,9 +54,9 @@ def build_history(config, year):
     return reports
 
 
-def seed_history(store, year):
+def seed_reports(store, rows):
     # Validate every record using the same boundary as normal submissions first.
-    reports = [store.normalize(raw) for raw in build_history(store.config, year)]
+    reports = [store.normalize(raw) for raw in rows]
     added = 0
     with store.connect() as db:
         db.execute('BEGIN IMMEDIATE')
@@ -72,16 +72,33 @@ def seed_history(store, year):
             report['ticketNumber'] = f'PR-{number:06d}'
             db.execute('INSERT INTO reports VALUES (?, ?, ?)', (report['reportId'],report['createdAt'],json.dumps(report,ensure_ascii=False)))
             added += 1
-    return {'year':year, 'october':425, 'november':325, 'added':added, 'alreadyPresent':len(reports)-added}
+    return {'added':added, 'alreadyPresent':len(reports)-added}
+
+
+def seed_history(store, year):
+    return {'year':year, 'october':425, 'november':325,
+            **seed_reports(store, build_history(store.config, year))}
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--year', type=int, required=True)
+    dataset = parser.add_mutually_exclusive_group(required=True)
+    dataset.add_argument('--year', type=int, help='Generate October and November history for this year.')
+    dataset.add_argument('--handoff', action='store_true', help='Load the fictional December 14–19, 2026 shift handoff.')
     parser.add_argument('--data', required=True)
     parser.add_argument('--config', type=Path, required=True)
     parser.add_argument('--apply', action='store_true')
     args=parser.parse_args()
+    if args.handoff:
+        sample = Path(__file__).resolve().parents[1] / 'data' / 'handoff.example.json'
+        rows = json.loads(sample.read_text(encoding='utf-8'))
+        if args.apply:
+            from portal import Store
+            result = seed_reports(Store(args.data,args.config), rows)
+        else:
+            result = {'wouldAddUpTo': len(rows), 'applied': False}
+        print(json.dumps(result))
+        return
     if not 1 <= args.year <= 9999:
         parser.error('Choose a valid calendar year.')
     if not args.apply:

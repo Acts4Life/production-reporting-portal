@@ -1,12 +1,28 @@
 import json
+import datetime as dt
 from pathlib import Path
 import tempfile
 import unittest
 from test_dashboard import portal, ROOT
-from demo_history import build_history, seed_history
+from demo_history import build_history, seed_history, seed_reports
 
 
 class DemoHistoryTests(unittest.TestCase):
+    def test_handoff_sample_replays_the_two_views_without_duplicate_tickets(self):
+        sample = json.loads((ROOT/'data/handoff.example.json').read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as temp:
+            store = portal.Store(temp, ROOT/'data/config.example.json')
+            self.assertEqual(seed_reports(store, sample), {'added':18, 'alreadyPresent':0})
+            self.assertEqual(seed_reports(store, sample), {'added':0, 'alreadyPresent':18})
+            with store.connect() as db:
+                rows = db.execute('SELECT t.number,r.payload FROM reports r JOIN ticket_numbers t ON t.report_id=r.id').fetchall()
+            for period, count, reporters, minutes in [('today', 7, 4, 180), ('week', 18, 6, 540)]:
+                view = portal.dashboard(rows, store.config, {'period':[period]}, today=dt.date(2026,12,19))
+                self.assertEqual(view['total'], count)
+                self.assertEqual(len(view['reporters']), reporters)
+                self.assertEqual(sum(person['tickets'] for person in view['reporters']), count)
+                self.assertEqual(view['summary']['machineMinutes'], minutes)
+
     def test_history_uses_config_relationships_dates_and_deterministic_ids(self):
         config=json.loads((ROOT/'tests/fixtures/config.legacy.json').read_text())
         config['employees']=config['employees'][:1]

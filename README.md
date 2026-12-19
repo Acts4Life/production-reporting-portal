@@ -8,6 +8,23 @@ The source repository [Acts4Life/production-reporting-portal](https://github.com
 
 The live pilot has two shift handoff tabs. **Today** (`/today`) shows incidents that touch the server’s local calendar day. **This Week** (`/this-week`) runs from Monday through today. Both show the latest incidents first, ticket counts by employee, affected machines and machine downtime within the period. Each employee’s count covers all result pages. Overnight events appear in each period they touch.
 
+### Try the shift handoff sample
+
+The [18 fictional tickets](data/handoff.example.json) recreate the December 14–19, 2026 demo. From the project root, load them into a local pilot that uses the example catalog:
+
+```sh
+python3 server/demo_history.py --handoff --config data/config.example.json --data ./var --apply
+```
+
+Omit `--apply` to preview the count. Repeating the import preserves existing tickets. The sample uses fixed incident dates. To replay it after December 19, open **Leadership** and enter either date range below. Totals are for the sample alone.
+
+| Period | Tickets | Employees who reported | Machine downtime |
+| --- | ---: | ---: | ---: |
+| December 19, 2026 | 7 | 4 | 3 hours |
+| December 14–19, 2026 | 18 | 6 | 9 hours |
+
+For a shift-change walkthrough, start with Alex Meadow’s two Saturday tickets on the Line 1 feeder. Both mention a narrow tote catching at the guide. The later ticket tells the incoming shift what to record if it happens again. Another ticket crosses midnight, so Saturday includes the final 30 minutes of Friday night’s sensor stop.
+
 ### Native reporting architecture introduced in v0.6.0
 
 The current application runs directly with Python and SQLite. The form follows **Machine → Problem Type → Component → Part**, after Employee and Production line. The two pictures below describe the implemented reporting and leadership flow. Open a picture to view it at full resolution.
